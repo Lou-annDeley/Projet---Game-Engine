@@ -141,6 +141,8 @@ public class GameManager : MonoBehaviour
         attenteProchainClient = niveau.delaiEntreClients - 1.5f; // le premier client arrive vite
         finEnregistree = false;
         Message = "";
+        NiveauPerdu = false;
+        FeesManager.NouveauNiveau();   // KAN-60 (Sarah)
 
         // L'étagère, le poison et le HUD de l'équipe suivent le numéro du niveau
         Progression.ChangerNiveau(niveau.numero);
@@ -176,11 +178,16 @@ public class GameManager : MonoBehaviour
     public bool NiveauEnCours => Niveau != null;
     public bool EnPreparation => PreparationRestante > 0f;
 
-    public bool NiveauTermine =>
-        Niveau != null && !DemoActive && File.Count == 0 &&
-        (TempsRestant <= 0f || ClientsArrives >= Niveau.nombreClients);
+    // KAN-61 (Sarah) : empoisonner une fée fait perdre le niveau (fin 3 s après, le temps de voir la fée)
+    public bool NiveauPerdu { get; private set; }
+    float momentNiveauPerdu;
 
-    public bool ObjectifAtteint => Niveau != null && ClientsServis >= Niveau.objectifClients;
+    public bool NiveauTermine =>
+        Niveau != null && !DemoActive &&
+        ((NiveauPerdu && Time.time - momentNiveauPerdu > 3f) ||
+         (File.Count == 0 && (TempsRestant <= 0f || ClientsArrives >= Niveau.nombreClients)));
+
+    public bool ObjectifAtteint => Niveau != null && !NiveauPerdu && ClientsServis >= Niveau.objectifClients;
 
     public int Etoiles
     {
@@ -332,6 +339,14 @@ public class GameManager : MonoBehaviour
     {
         deRetour = false;
         if (Liste == null || Liste.clients.Count == 0) return null;
+
+        // KAN-60 (Sarah) : à partir du niveau des fées, une fée se glisse parfois parmi les clients
+        ClientData fee = FeesManager.TirerUneFee(Liste.clients, EstDansLaFile);
+        if (fee != null)
+        {
+            deRetour = fee.niveauApparition < Niveau.numero;
+            return fee;
+        }
 
         var nouveaux = new List<ClientData>();
         var anciens = new List<ClientData>();
@@ -577,6 +592,19 @@ public class GameManager : MonoBehaviour
         ClientsServis++;
         Pourboires += c.pourboire;
         Message = MessagePaiement(c, prix);
+
+        // KAN-61/62 (Sarah) : ce client était peut-être une fée déguisée
+        switch (FeesManager.ApresService(c, potion.empoisonnee))
+        {
+            case ResultatFee.Revelee:
+                Message = c.Nom + " était une fée ! Elle t'offre " + FeesManager.TexteRecompense + ".";
+                break;
+            case ResultatFee.Empoisonnee:
+                NiveauPerdu = true;
+                momentNiveauPerdu = Time.time;
+                Message = "Tu as empoisonné une fée ! Furieuse, elle te maudit : le niveau est perdu.";
+                break;
+        }
     }
 
     void ServirRemede(CommandeClient c, Potion potion)
