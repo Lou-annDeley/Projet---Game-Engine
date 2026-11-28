@@ -17,6 +17,16 @@ public class IngredientSlot : MonoBehaviour,
     [Tooltip("Taille de l'ingrédient dans le bac (1 = toute la largeur du bac).")]
     [Range(0.3f, 1f)] public float tailleDansBac = 0.8f;
 
+    [Header("Nom de l'ingrédient")]
+    [Tooltip("Afficher le nom de l'ingrédient sous le bac (pour que le joueur sache ce que c'est).")]
+    public bool afficherNom = true;
+    [Tooltip("Coché : le nom n'apparaît qu'au survol de la souris (pas de chevauchement). Décoché : toujours visible.")]
+    public bool nomAuSurvolSeulement = true;
+    [Tooltip("Taille du texte du nom.")]
+    public float tailleNom = 0.036f;
+    TextMesh texteNom;
+    TextMesh ombreNom;
+
     SpriteRenderer renduIngredient; // l'ingrédient dessiné dans le bac
 
     SpriteRenderer rendu;
@@ -92,7 +102,61 @@ public class IngredientSlot : MonoBehaviour,
         var col = GetComponent<BoxCollider2D>();
         col.size = rendu.sprite.bounds.size;
         col.offset = rendu.sprite.bounds.center;
+        AfficherNom(col);
         MettreAJourDisponibilite();
+    }
+
+    // Nom de l'ingrédient écrit sous le bac (taille fixe, même si le bac est agrandi)
+    void AfficherNom(BoxCollider2D col)
+    {
+        if (!afficherNom) return;
+        if (texteNom == null)
+        {
+            // Ombre sombre légèrement décalée, pour lire le nom sur le bois
+            ombreNom = ArticleBoutique.CreerTexte(transform, Vector3.zero, tailleNom, TextAnchor.UpperCenter);
+            ombreNom.color = new Color(0.1f, 0.06f, 0.03f, 0.9f);
+            ombreNom.gameObject.name = "OmbreNom";
+            ombreNom.GetComponent<MeshRenderer>().sortingOrder = 19;
+
+            texteNom = ArticleBoutique.CreerTexte(transform, Vector3.zero, tailleNom, TextAnchor.UpperCenter);
+            texteNom.color = new Color32(0xFA, 0xE4, 0xB1, 0xFF); // Bougie
+            texteNom.gameObject.name = "Nom";
+            texteNom.GetComponent<MeshRenderer>().sortingOrder = 20;
+        }
+        float echelle = Mathf.Max(0.0001f, transform.lossyScale.x);
+        Vector3 position = new Vector3(col.offset.x, col.offset.y - col.size.y / 2f - 0.06f / echelle, 0f);
+        string nom = CouperNom(ingredient.nom);
+
+        texteNom.transform.localScale = Vector3.one / echelle;
+        texteNom.transform.localPosition = position;
+        texteNom.text = nom;
+
+        ombreNom.transform.localScale = Vector3.one / echelle;
+        ombreNom.transform.localPosition = position + new Vector3(0.025f, -0.025f, 0f) / echelle;
+        ombreNom.text = nom;
+
+        MontrerNom(!nomAuSurvolSeulement);
+    }
+
+    void MontrerNom(bool visible)
+    {
+        if (texteNom != null) texteNom.gameObject.SetActive(visible);
+        if (ombreNom != null) ombreNom.gameObject.SetActive(visible);
+    }
+
+    // Coupe les noms longs en deux lignes (au niveau d'un espace près du milieu)
+    static string CouperNom(string nom, int max = 12)
+    {
+        if (string.IsNullOrEmpty(nom) || nom.Length <= max) return nom;
+        int milieu = nom.Length / 2;
+        int gauche = nom.LastIndexOf(' ', milieu);
+        int droite = nom.IndexOf(' ', milieu);
+        int coupe;
+        if (gauche < 0) coupe = droite;
+        else if (droite < 0) coupe = gauche;
+        else coupe = (milieu - gauche <= droite - milieu) ? gauche : droite;
+        if (coupe < 0) return nom;
+        return nom.Substring(0, coupe) + "\n" + nom.Substring(coupe + 1);
     }
 
     void SurStockChange(IngredientData ing, int quantite)
@@ -126,11 +190,13 @@ public class IngredientSlot : MonoBehaviour,
     public void OnPointerEnter(PointerEventData e)
     {
         if (EstDisponible()) transform.localScale = tailleDeBase * 1.1f;
+        if (afficherNom && nomAuSurvolSeulement) MontrerNom(true);
     }
 
     public void OnPointerExit(PointerEventData e)
     {
         transform.localScale = tailleDeBase;
+        if (afficherNom && nomAuSurvolSeulement) MontrerNom(false);
     }
 
     // ---------- Glisser-déposer ----------
