@@ -7864,7 +7864,7 @@ Transform:
   m_GameObject: {fileID: 2107345913}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.5, y: 0.5, z: 0}
+  m_LocalPosition: {x: -3.7, y: -1.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7889,9 +7889,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0b1ad46e5daaf3f4890553fc6034bb1c, type: 2}
   - {fileID: 11400000, guid: 5eddaf7bf1261714489336bde3211e20, type: 2}
   coupsDeCouteau: 4
-  spritePlanche: {fileID: 0}
-  spriteCouteau: {fileID: 0}
-  taillePlanche: {x: 2.6, y: 1.6}
+  spritePlanche: {fileID: 21300000, guid: 58df07d4e51bbdc4a83cde21d7a28760, type: 3}
+  spriteCouteau: {fileID: 21300000, guid: 84019ae3d635309429faa587fea439bc, type: 3}
+  taillePlanche: {x: 3, y: 1.6}
 --- !u!61 &2107345916
 BoxCollider2D:
   m_ObjectHideFlags: 0
