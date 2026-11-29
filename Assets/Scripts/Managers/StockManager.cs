@@ -21,7 +21,15 @@ public class StockManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        RemplirStock();
+        ChargerStock();
+    }
+
+    // KAN-47 : stock sauvegardé s'il existe, sinon stock de départ
+    void ChargerStock()
+    {
+        stock.Clear();
+        foreach (var ing in ingredients)
+            if (ing != null) stock[ing] = Sauvegarde.QuantiteStock(ing, out int q) ? q : ing.stockDepart;
     }
 
     // Remet chaque ingrédient à son stock de départ
