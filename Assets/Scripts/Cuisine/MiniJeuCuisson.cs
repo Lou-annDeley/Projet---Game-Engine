@@ -133,6 +133,7 @@ public class MiniJeuCuisson : MonoBehaviour
         termine = true;
         curseur.gameObject.SetActive(false);
         titre.text = reussi ? "Mélange réussi !" : "Trop lent... le mélange a débordé !";
+        SonManager.Jouer(reussi ? Son.MelangeReussi : Son.MelangeRate);   // KAN-84
         consigne.text = reussi ? "Ça cuit..." : (viderSiRate ? "Les ingrédients sont perdus." : "Réessaie : clique sur Préparer.");
         if (!reussi) Debug.Log("[Mini-jeu] Mélange raté (temps écoulé)");
 

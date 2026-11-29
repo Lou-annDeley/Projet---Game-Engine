@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1478106465922926734}
   - component: {fileID: 615841417668633704}
   - component: {fileID: 7954819180449719477}
+  - component: {fileID: 4467277050246417648}
   m_Layer: 0
   m_Name: StockManager
   m_TagString: Untagged
@@ -138,3 +139,29 @@ MonoBehaviour:
     cette poussi\xE8re, elle chasse les fant\xF4mes."
   repliqueEmpoisonnee: "Tu as os\xE9 empoisonner une f\xE9e ?! Sois maudite : ta
     boutique ferme pour aujourd'hui !"
+--- !u!114 &4467277050246417648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696576956570033179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27b316b057c0d684694832d23482e3e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SonManager
+  musiquePrincipale: {fileID: 8300000, guid: 775ce155fa8e85c40b80fea74e253736, type: 3}
+  musiqueBoutique: {fileID: 8300000, guid: c2ef72a95b5ff73479acf2901c9d1e18, type: 3}
+  musiqueCarte: {fileID: 8300000, guid: 7504b1f402775264e82669d0d4131ceb, type: 3}
+  volumeMusique: 0.35
+  sonnette: {fileID: 8300000, guid: 8b28eb87648c664489ce03cd4c210916, type: 3}
+  rireMalefique: {fileID: 8300000, guid: e0535c2a0df8d5b45a248e8bee044ea3, type: 3}
+  pieces: {fileID: 8300000, guid: f5b700a3dc4dff041bc235e77436f69e, type: 3}
+  plouf: {fileID: 8300000, guid: b9b0475db29807b41aacd6c25de9f858, type: 3}
+  couteau: {fileID: 8300000, guid: 499404624b047e7459ea90594d4f7a11, type: 3}
+  fee: {fileID: 8300000, guid: 45b0977ffdc1caa47acc844f5def2b1f, type: 3}
+  feeFurieuse: {fileID: 0}
+  melangeReussi: {fileID: 8300000, guid: 54eed967759bbcc46bb7fdc72f99ed35, type: 3}
+  melangeRate: {fileID: 8300000, guid: d22b23553db11c34fbc26122aae05c82, type: 3}
+  volumeEffets: 0.8

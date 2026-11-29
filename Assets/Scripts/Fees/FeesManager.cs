@@ -95,11 +95,13 @@ public class FeesManager : MonoBehaviour
         if (empoisonnee)
         {
             c.replique = Instance.repliqueEmpoisonnee;
+            SonManager.Jouer(Son.FeeFurieuse);   // KAN-84
             Debug.Log($"[Fées] {c.Nom} était une fée... et elle a été empoisonnée : niveau perdu !");
             return ResultatFee.Empoisonnee;
         }
 
         c.replique = Instance.repliqueRevelee;
+        SonManager.Jouer(Son.Fee);   // KAN-84
         IngredientData cadeau = Instance.Recompense;
         if (cadeau != null && StockManager.Instance != null) StockManager.Instance.Ajouter(cadeau, Instance.quantite);
         Debug.Log($"[Fées] {c.Nom} était une fée ! Elle offre {TexteRecompense}.");
