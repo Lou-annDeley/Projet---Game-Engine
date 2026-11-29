@@ -17,6 +17,8 @@ public class HabillageGrimoire : MonoBehaviour
     static readonly Vector2 tailleIcone = new Vector2(150, 172);
     // Décalage en plus de celui réglé par Sarah (Grimoire > Decalage Ruban), pour passer sous le HUD
     static readonly Vector2 decalageIcone = new Vector2(-10, -20);
+    // Position du mot « GRIMOIRE » sous le livre (x, y ; y positif = plus haut)
+    static readonly Vector2 decalageNom = new Vector2(0, 14);
 
     Transform livre;
     RectTransform liste;
@@ -88,6 +90,25 @@ public class HabillageGrimoire : MonoBehaviour
                     + new Vector2((0.5f - g.coinRuban.x) * tailleIcone.x, (0.5f - g.coinRuban.y) * tailleIcone.y);
             var t = ruban.GetComponentInChildren<Text>(true);
             if (t != null) t.gameObject.SetActive(false);
+
+            // Petit nom sous le livre, pour que le joueur sache où cliquer
+            var nom = new GameObject("Nom_Grimoire", typeof(RectTransform), typeof(Text), typeof(Shadow), typeof(PoliceDejaPosee));
+            var rn = (RectTransform)nom.transform;
+            rn.SetParent(ruban, false);
+            rn.anchorMin = rn.anchorMax = new Vector2(0.5f, 0f);
+            rn.pivot = new Vector2(0.5f, 1f);
+            rn.anchoredPosition = decalageNom;
+            rn.sizeDelta = new Vector2(200, 30);
+            var tn = nom.GetComponent<Text>();
+            tn.text = "GRIMOIRE";
+            tn.font = Resources.Load<Font>("Polices/Cinzel-Bold");
+            tn.fontSize = 17;
+            tn.color = Palette.Bougie;
+            tn.alignment = TextAnchor.MiddleCenter;
+            tn.raycastTarget = false;
+            var ombre = nom.GetComponent<Shadow>();
+            ombre.effectColor = new Color(0.1f, 0.04f, 0.12f, 0.9f);
+            ombre.effectDistance = new Vector2(1.5f, -1.5f);
 
             // Halo lumineux derrière le livre au survol
             if (sHalo != null)
