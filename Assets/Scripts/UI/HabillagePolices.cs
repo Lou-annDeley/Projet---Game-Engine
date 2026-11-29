@@ -14,6 +14,9 @@ public class HabillagePolices : MonoBehaviour
 {
     // Agrandissement des textes normaux (IM Fell English est plus petite à taille égale)
     const float agrandissementTexte = 1.12f;
+    // Tailles minimales (lisibilité) : textes normaux et petits titres, hors tickets
+    const int tailleMinTexte = 21;
+    const int tailleMinTitre = 20;
 
     static HabillagePolices instance;
     Font titre, texte, texteItalique;
@@ -63,6 +66,14 @@ public class HabillagePolices : MonoBehaviour
         {
             t.font = titre;
             t.fontStyle = FontStyle.Normal;                 // la police est déjà en gras
+            // Petits titres (noms des clients...) un peu agrandis pour être lisibles, hors tickets
+            if (!surBouton && t.GetComponentInParent<TicketUI>(true) == null)
+            {
+                t.fontSize = Mathf.Max(tailleMinTitre, t.fontSize);
+                // la case doit pouvoir contenir au moins une ligne à cette taille
+                var rt = t.rectTransform;
+                if (rt.sizeDelta.y < t.fontSize * 1.45f) rt.sizeDelta = new Vector2(rt.sizeDelta.x, t.fontSize * 1.45f);
+            }
             // Cinzel est large : le texte rétrécit tout seul s'il dépasse de sa case (ex. « Trop lent... »)
             t.resizeTextMaxSize = t.fontSize;
             t.resizeTextMinSize = Mathf.Max(10, t.fontSize / 2);
@@ -83,7 +94,7 @@ public class HabillagePolices : MonoBehaviour
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
                 t.verticalOverflow = VerticalWrapMode.Truncate;
             }
-            else t.fontSize = Mathf.RoundToInt(t.fontSize * agrandissementTexte);
+            else t.fontSize = Mathf.Max(tailleMinTexte, Mathf.RoundToInt(t.fontSize * agrandissementTexte));
         }
 
         if (surBouton)

@@ -29,7 +29,7 @@ public class HUD : MonoBehaviour
     public Color couleurTemps = new Color32(0xEB, 0xD6, 0xAB, 0xFF);   // Parchemin
     public Color couleurUrgent = new Color32(0xBF, 0x47, 0x94, 0xFF);  // Magenta
 
-    bool abonneArgent;
+    ArgentManager abonneA;   // porte-monnaie suivi (il est recréé après « Nouvelle partie »)
 
     // ---------- Création automatique au lancement ----------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -68,17 +68,18 @@ public class HUD : MonoBehaviour
         if (Instance != this) return;
         Progression.NiveauChange -= SurNiveauChange;
         SceneManager.sceneLoaded -= SurSceneChargee;
-        if (abonneArgent && ArgentManager.Instance != null) ArgentManager.Instance.ArgentChange -= SurArgentChange;
+        if (abonneA != null) abonneA.ArgentChange -= SurArgentChange;
         Instance = null;
     }
 
     void SurSceneChargee(Scene scene, LoadSceneMode mode)
     {
         // Le porte-monnaie peut n'exister qu'à partir d'une certaine scène : on s'abonne dès qu'il est là
-        if (!abonneArgent && ArgentManager.Instance != null)
+        if (ArgentManager.Instance != null && ArgentManager.Instance != abonneA)
         {
-            ArgentManager.Instance.ArgentChange += SurArgentChange;
-            abonneArgent = true;
+            if (abonneA != null) abonneA.ArgentChange -= SurArgentChange;
+            abonneA = ArgentManager.Instance;
+            abonneA.ArgentChange += SurArgentChange;
         }
 
         if (contenu != null)

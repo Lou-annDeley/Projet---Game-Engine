@@ -31,7 +31,12 @@ public class HabillageInterface : MonoBehaviour
     static HabillageInterface instance;
     Sprite sFond, sCadre, sParcheminH, sParcheminV;
     Font cinzel, fell;
+    Sprite sLouche;
+    // Point de l'image de la louche qui suit la souris (0,0 = bas gauche ; 1,1 = haut droite) : le creux de la louche
+    static readonly Vector2 piedLouche = new Vector2(0.17f, 0.29f);
     readonly HashSet<int> faits = new HashSet<int>();
+    // Halo sombre derrière les consignes : 0 = invisible, 1 = le plus sombre
+    const float opaciteHalo = 0.7f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Installer()
@@ -50,6 +55,7 @@ public class HabillageInterface : MonoBehaviour
         sParcheminV = Resources.Load<Sprite>("Interface/parchemin_vertical");
         cinzel = Resources.Load<Font>("Polices/Cinzel-Bold");
         fell = Resources.Load<Font>("Polices/IMFellEnglish-Regular");
+        sLouche = Resources.Load<Sprite>("Interface/louche");
     }
 
     // Chaque image, chaque bouton n'est habillé qu'une fois, dans la même image que sa création
@@ -61,7 +67,8 @@ public class HabillageInterface : MonoBehaviour
         foreach (var img in FindObjectsByType<Image>(FindObjectsSortMode.None))
         {
             if (faits.Contains(img.GetInstanceID())) continue;
-            if (img.transform.Find("Lisere") != null || img.GetComponent<BulleDialogue>() != null || EstPanneauMiniJeu(img))
+            if (img.transform.Find("Lisere") != null || img.GetComponent<BulleDialogue>() != null || EstPanneauMiniJeu(img)
+                || (img.name == "Carte" && img.GetComponentInParent<EcranFinNiveau>(true) != null))
             {
                 faits.Add(img.GetInstanceID());
                 HabillerParchemin(img);
@@ -72,7 +79,37 @@ public class HabillageInterface : MonoBehaviour
         {
             if (t.name == "Touches") t.gameObject.SetActive(false);    // ligne d'aide du bas de l'écran
             if (t.name == "Titre" && t.transform.parent != null && t.transform.parent.name == "Carte") t.gameObject.SetActive(false);   // titre « CARTE DES NIVEAUX »
+            if (t.name == "Message" && t.GetComponent<BandeauMessage>() == null) PoserBandeau(t);           // consignes sur un parchemin
         }
+
+        // Sorcière de la démo : son image reste dans le panneau
+        foreach (var demo in FindObjectsByType<DemoUI>(FindObjectsSortMode.None))
+            if (demo.portrait != null)
+            {
+                var rt = demo.portrait.rectTransform;
+                var panneau = rt.parent as RectTransform;
+                if (panneau != null)
+                {
+                    rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, 0f);
+                    rt.sizeDelta = new Vector2(rt.sizeDelta.x, panneau.rect.height - 40f);
+                }
+            }
+
+        // Mini-jeu de cuisson : la louche de Lou-Ann suit la souris (si l'image existe)
+        if (sLouche != null)
+            foreach (var mj in FindObjectsByType<MiniJeuCuisson>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Transform louche = mj.transform.Find("Canvas_MiniJeu/MiniJeu/Louche");
+                if (louche == null) continue;
+                var img = louche.GetComponent<Image>();
+                if (img == null || img.sprite == sLouche) continue;
+                img.sprite = sLouche;
+                img.color = Color.white;
+                img.preserveAspect = true;
+                var rt = (RectTransform)louche;
+                rt.sizeDelta = new Vector2(180f, 180f * sLouche.rect.height / sLouche.rect.width);   // proportions de l'image
+                rt.pivot = piedLouche;
+            }
 
         // « Ça bout... » est déjà écrit au-dessus de la barre de cuisson : pas besoin de le répéter en bas
         var cuisine = FindFirstObjectByType<CuisineController>();
@@ -160,6 +197,13 @@ public class HabillageInterface : MonoBehaviour
         // Liseré, ombre rectangulaire, pointe de la bulle, cadre violet du mini-jeu : remplacés par le bord déchiré
         Transform lisere = img.transform.Find("Lisere");
         if (lisere != null) lisere.gameObject.SetActive(false);
+        // Bulle des clients : nom plus grand et plus foncé pour se lire sur le parchemin
+        var bulle = img.GetComponent<BulleDialogue>();
+        if (bulle != null && bulle.texteNom != null)
+        {
+            bulle.texteNom.fontSize = Mathf.Max(bulle.texteNom.fontSize, 22);
+            bulle.texteNom.color = Palette.VioletMagique;
+        }
         Transform pointe = img.transform.Find("Pointe");
         if (pointe != null) pointe.gameObject.SetActive(false);
         Transform parent = img.transform.parent;
@@ -173,6 +217,32 @@ public class HabillageInterface : MonoBehaviour
             var cadre = parent.GetComponent<Image>();
             if (cadre != null) cadre.color = Color.clear;
         }
+    }
+
+    // ================= Consignes =================
+
+    // « Retourne au comptoir... » : plus grand, sur un halo sombre très doux (discret, ne coupe pas le décor)
+    void PoserBandeau(Text t)
+    {
+        t.fontSize = 24;                                    // + agrandissement de HabillagePolices
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;  // une seule ligne : le parchemin suit sa longueur
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.raycastTarget = false;
+
+        var go = new GameObject("Bandeau_Message", typeof(RectTransform), typeof(Image));
+        var fond = (RectTransform)go.transform;
+        fond.SetParent(t.transform.parent, false);
+        fond.SetSiblingIndex(t.transform.GetSiblingIndex());  // juste derrière le texte
+        var img = go.GetComponent<Image>();
+        img.sprite = Resources.Load<Sprite>("Interface/halo_message");
+        img.type = Image.Type.Sliced;
+        img.color = new Color(1f, 1f, 1f, opaciteHalo);
+        img.raycastTarget = false;
+        go.SetActive(false);
+
+        var b = t.gameObject.AddComponent<BandeauMessage>();
+        b.texte = t;
+        b.fond = fond;
     }
 
     // ================= Raccourcis clavier =================
@@ -270,6 +340,27 @@ public class HabillageInterface : MonoBehaviour
         t.horizontalOverflow = HorizontalWrapMode.Overflow;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         return t;
+    }
+}
+
+// Parchemin derrière un texte de consigne : visible seulement quand il y a un message, à la taille du texte
+public class BandeauMessage : MonoBehaviour
+{
+    public Text texte;
+    public RectTransform fond;
+
+    void LateUpdate()
+    {
+        if (texte == null || fond == null) return;
+        bool visible = !string.IsNullOrEmpty(texte.text);
+        if (fond.gameObject.activeSelf != visible) fond.gameObject.SetActive(visible);
+        if (!visible) return;
+        var rt = texte.rectTransform;
+        fond.anchorMin = rt.anchorMin;
+        fond.anchorMax = rt.anchorMax;
+        fond.pivot = rt.pivot;
+        fond.anchoredPosition = rt.anchoredPosition;
+        fond.sizeDelta = new Vector2(texte.preferredWidth + 160f, texte.preferredHeight + 60f);
     }
 }
 
