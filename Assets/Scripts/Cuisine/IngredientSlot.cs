@@ -250,7 +250,10 @@ public class IngredientSlot : MonoBehaviour,
         }
 
         if (chaudron.PeutAjouter && StockManager.Instance.Retirer(ingredient))
+        {
             chaudron.AjouterIngredient(ingredient);
+            SonManager.Jouer(Son.Plouf);   // KAN-84
+        }
         else
             StartCoroutine(Secouer()); // chaudron plein ou plus de stock
     }

@@ -149,6 +149,7 @@ public class PlancheADecouper : MonoBehaviour,
     {
         if (!DecoupeActive || surLaPlanche == null || EstCoupe) return;
         coupsFaits++;
+        SonManager.Jouer(Son.Couteau);   // KAN-84
         StopCoroutine(nameof(CoupDeCouteau));
         StartCoroutine(nameof(CoupDeCouteau));
         if (EstCoupe) Debug.Log($"[Planche] {surLaPlanche.nom} est coupé(e)");
@@ -204,6 +205,7 @@ public class PlancheADecouper : MonoBehaviour,
         Chaudron chaudron = cible != null ? cible.GetComponentInParent<Chaudron>() : null;
         if (chaudron != null && chaudron.PeutAjouter && chaudron.AjouterIngredient(surLaPlanche))
         {
+            SonManager.Jouer(Son.Plouf);   // KAN-84
             surLaPlanche = null;
             coupsFaits = 0;
         }
