@@ -97,6 +97,7 @@ public class GameManager : MonoBehaviour
             // Boutons de l'écran de fin de Lou-Ann (KAN-77)
             EcranFinNiveau.Continuer += Instance.RetourCarte;
             EcranFinNiveau.Rejouer += Instance.Rejouer;
+            Instance.ChargerSauvegarde();   // KAN-47 (Sarah)
         }
         if (Instance.Liste == null) Instance.Liste = liste;
         return Instance;
@@ -204,6 +205,20 @@ public class GameManager : MonoBehaviour
         EtoilesParNiveau.TryGetValue(niveau.numero, out int etoiles) ? etoiles : 0;
 
     public bool EstDebloque(NiveauData niveau) => niveau.numero <= NiveauMaxDebloque;
+
+    // KAN-47 (Sarah) : sauvegarde de la progression (niveaux, étoiles, démo ; l'argent et le stock
+    // sont rechargés par ArgentManager et StockManager eux-mêmes)
+    public bool DemoDejaFaite => demoDejaFaite;
+
+    void ChargerSauvegarde()
+    {
+        if (!Sauvegarde.Existe) return;
+        NiveauMaxDebloque = Mathf.Max(1, Sauvegarde.NiveauMaxDebloque);
+        EtoilesParNiveau.Clear();
+        foreach (var paire in Sauvegarde.Etoiles()) EtoilesParNiveau[paire.Key] = paire.Value;
+        demoDejaFaite = Sauvegarde.DemoFaite;
+        Debug.Log($"[Sauvegarde] Partie chargée : niveau max {NiveauMaxDebloque}, {EtoilesParNiveau.Count} niveau(x) avec étoiles");
+    }
 
     public int ClientsQuiAttendent
     {
@@ -671,6 +686,7 @@ public class GameManager : MonoBehaviour
         }
         if (EcranFinNiveau.Instance != null)
             EcranFinNiveau.Instance.Afficher(ClientsServis, EmpoisonnesDuNiveau, ArgentGagne, ObjectifAtteint);
+        Sauvegarde.Sauver(this);   // KAN-47 (Sarah)
     }
 
     public int EtoilesTotales
@@ -745,6 +761,7 @@ public class GameManager : MonoBehaviour
                 else if (ecart < 0) StockManager.Instance.Retirer(paire.Key, -ecart);
             }
         }
+        Sauvegarde.Sauver(this);   // KAN-47 (Sarah) : on sauvegarde l'argent et le stock remis à zéro
         JouerNiveau(Niveau);
     }
 

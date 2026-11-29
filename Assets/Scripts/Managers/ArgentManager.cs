@@ -19,7 +19,7 @@ public class ArgentManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
-        Pieces = budgetDepart;
+        Pieces = Sauvegarde.Argent(budgetDepart);   // KAN-47 : argent sauvegardé, sinon budget de départ
     }
 
     void OnDestroy()
