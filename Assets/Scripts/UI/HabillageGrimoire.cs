@@ -154,7 +154,21 @@ public class HabillageGrimoire : MonoBehaviour
             {
                 var rt = (RectTransform)enfant;
                 if (n == 0) { rt.anchoredPosition = new Vector2(xPageGauche, 320); rt.sizeDelta = new Vector2(560, 70); }
-                else { rt.anchoredPosition = new Vector2(xPageDroite, -20); rt.sizeDelta = new Vector2(580, 720); }
+                else
+                {
+                    // Le bas de la page droite est laissé libre pour le ruban ; une recette trop longue rétrécit
+                    rt.anchoredPosition = new Vector2(xPageDroite + 20f, 35f);
+                    rt.sizeDelta = new Vector2(560, 610);
+                    var texte = enfant.GetComponent<Text>();
+                    if (texte != null)
+                    {
+                        texte.resizeTextMaxSize = Mathf.RoundToInt(texte.fontSize * 1.12f);   // taille des polices de la DA
+                        texte.resizeTextMinSize = Mathf.Max(12, texte.fontSize * 2 / 3);
+                        texte.resizeTextForBestFit = true;
+                        texte.horizontalOverflow = HorizontalWrapMode.Wrap;
+                        texte.verticalOverflow = VerticalWrapMode.Truncate;
+                    }
+                }
                 n++;
             }
             else if (enfant.name == "Liste")
