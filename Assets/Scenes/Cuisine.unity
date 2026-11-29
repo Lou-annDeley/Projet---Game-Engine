@@ -7882,7 +7882,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4772662437b26b44e96a09eb01e62e42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlancheADecouper
-  niveauDecoupe: 1
+  niveauDecoupe: 3
   ingredientsADecouper:
   - {fileID: 11400000, guid: ab39f91647db20e4ca961f10765a93b0, type: 2}
   - {fileID: 11400000, guid: 33d900a533a33254a9ee2fb20f2d12eb, type: 2}
