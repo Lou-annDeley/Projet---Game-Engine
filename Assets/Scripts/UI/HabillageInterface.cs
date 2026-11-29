@@ -31,7 +31,7 @@ public class HabillageInterface : MonoBehaviour
     static HabillageInterface instance;
     Sprite sFond, sCadre, sParcheminH, sParcheminV;
     Font cinzel, fell;
-    Sprite sLouche;
+    Sprite sLouche, sLueur;
     // Point de l'image de la louche qui suit la souris (0,0 = bas gauche ; 1,1 = haut droite) : le creux de la louche
     static readonly Vector2 piedLouche = new Vector2(0.17f, 0.29f);
     readonly HashSet<int> faits = new HashSet<int>();
@@ -56,6 +56,7 @@ public class HabillageInterface : MonoBehaviour
         cinzel = Resources.Load<Font>("Polices/Cinzel-Bold");
         fell = Resources.Load<Font>("Polices/IMFellEnglish-Regular");
         sLouche = Resources.Load<Sprite>("Interface/louche");
+        sLueur = Resources.Load<Sprite>("Interface/lueur");
     }
 
     // Chaque image, chaque bouton n'est habillé qu'une fois, dans la même image que sa création
@@ -81,6 +82,25 @@ public class HabillageInterface : MonoBehaviour
             if (t.name == "Titre" && t.transform.parent != null && t.transform.parent.name == "Carte") t.gameObject.SetActive(false);   // titre « CARTE DES NIVEAUX »
             if (t.name == "Message" && t.GetComponent<BandeauMessage>() == null) PoserBandeau(t);           // consignes sur un parchemin
         }
+
+        // Démo : lueur douce autour de ce qu'il faut cliquer (au lieu d'un rectangle jaune par-dessus)
+        foreach (var demo in FindObjectsByType<DemoUI>(FindObjectsSortMode.None))
+            if (demo.imageSurbrillance != null && sLueur != null)
+            {
+                var halo = demo.imageSurbrillance;
+                if (halo.sprite != sLueur)
+                {
+                    halo.sprite = sLueur;
+                    halo.type = Image.Type.Sliced;
+                    halo.raycastTarget = false;
+                }
+                // la démo règle la taille à « cible + 30 » ; la lueur commence au bord de la cible
+                if (halo.gameObject.activeInHierarchy) demo.surbrillance.sizeDelta += new Vector2(42f, 42f);
+            }
+
+        // Tickets de commande : petites cartes en parchemin, lueur magenta pour celui qui est choisi
+        foreach (var ticket in FindObjectsByType<TicketUI>(FindObjectsSortMode.None))
+            HabillerTicket(ticket);
 
         // Sorcière de la démo : son image reste dans le panneau
         foreach (var demo in FindObjectsByType<DemoUI>(FindObjectsSortMode.None))
@@ -216,6 +236,43 @@ public class HabillageInterface : MonoBehaviour
         {
             var cadre = parent.GetComponent<Image>();
             if (cadre != null) cadre.color = Color.clear;
+        }
+    }
+
+    // ================= Tickets =================
+
+    void HabillerTicket(TicketUI t)
+    {
+        if (t.bouton == null || sParcheminH == null) return;
+        var papier = t.bouton.targetGraphic as Image;
+        if (papier == null || papier.sprite == sParcheminH) return;            // déjà habillé
+        Vector2 taille = papier.rectTransform.sizeDelta;
+
+        papier.sprite = sParcheminH;
+        papier.type = Image.Type.Sliced;
+        papier.pixelsPerUnitMultiplier = 2.5f;                                 // bords fins sur une petite carte
+        papier.color = Color.white;
+
+        if (t.cadreSelection != null && sLueur != null)
+        {
+            t.cadreSelection.sprite = sLueur;
+            t.cadreSelection.type = Image.Type.Sliced;
+            t.cadreSelection.color = Palette.MagentaPotion;
+            t.cadreSelection.raycastTarget = false;
+            t.cadreSelection.rectTransform.sizeDelta = taille + new Vector2(72f, 72f);
+        }
+
+        // Place libre : parchemin très pâle au lieu d'un rectangle lavande
+        if (t.placeLibre != null)
+        {
+            var libre = t.placeLibre.GetComponent<Image>();
+            if (libre != null)
+            {
+                libre.sprite = sParcheminH;
+                libre.type = Image.Type.Sliced;
+                libre.pixelsPerUnitMultiplier = 2.5f;
+                libre.color = new Color(1f, 1f, 1f, 0.18f);
+            }
         }
     }
 
