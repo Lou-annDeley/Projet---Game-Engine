@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // sans scène en plus ni modification du code de l'équipe.
 // - Continuer : ferme le menu (la sauvegarde est déjà chargée).
 // - Nouvelle partie : efface la sauvegarde (après confirmation s'il y en a une) et repart de zéro.
+// - Réglages : volumes (général, musique, effets) et règles des étoiles.
 // - Crédits : parchemin avec l'équipe.
 // - Quitter : ferme le jeu (sans effet dans l'éditeur Unity).
 // Le ruban « Options » de la carte des niveaux devient « Menu » et rouvre ce menu.
@@ -33,7 +34,7 @@ public class MenuPrincipal : MonoBehaviour
     Font cinzel, fell, fellItalique;
     Sprite parcheminV, parcheminH;
     CanvasGroup groupe;
-    GameObject panneauBoutons, panneauCredits, panneauConfirmation;
+    GameObject panneauBoutons, panneauCredits, panneauConfirmation, panneauReglages;
     float fermeture = -1f;
 
     // Remis à zéro à chaque Play (même si « Enter Play Mode Options » est activé dans Unity)
@@ -118,6 +119,7 @@ public class MenuPrincipal : MonoBehaviour
         panneauBoutons.SetActive(panneau == panneauBoutons);
         panneauCredits.SetActive(panneau == panneauCredits);
         panneauConfirmation.SetActive(panneau == panneauConfirmation);
+        panneauReglages.SetActive(panneau == panneauReglages);
     }
 
     // ================= Construction =================
@@ -157,6 +159,7 @@ public class MenuPrincipal : MonoBehaviour
         bool reprendre = Sauvegarde.Existe || depuisLaCarte;
         if (reprendre) { Bouton(panneauBoutons.transform, "Continuer", Palette.MagentaPotion, y, Continuer); y -= 100f; }
         Bouton(panneauBoutons.transform, "Nouvelle partie", reprendre ? Palette.Lavande : Palette.MagentaPotion, y, NouvellePartie); y -= 100f;
+        Bouton(panneauBoutons.transform, "Réglages", Palette.Lavande, y, () => Montrer(panneauReglages)); y -= 100f;
         Bouton(panneauBoutons.transform, "Crédits", Palette.Lavande, y, () => Montrer(panneauCredits)); y -= 100f;
         Bouton(panneauBoutons.transform, "Quitter", Palette.Prune, y, Quitter);
 
@@ -169,6 +172,10 @@ public class MenuPrincipal : MonoBehaviour
         credits.lineSpacing = 0.95f;
         Bouton(panneauCredits.transform, "Retour", Palette.Lavande, -270f, () => Montrer(panneauBoutons));
         panneauCredits.SetActive(false);
+
+        // Réglages : même panneau que l'engrenage en jeu (Reglages.cs)
+        panneauReglages = Reglages.ConstruirePanneau(racine, new Vector2(decalageX - 40f, -170), () => Montrer(panneauBoutons));
+        panneauReglages.SetActive(false);
 
         // Confirmation de la nouvelle partie
         panneauConfirmation = Vide(racine, "Confirmation", new Vector2(decalageX, -110), new Vector2(760, 340));
