@@ -90,7 +90,10 @@ public class ComptoirController : MonoBehaviour
         CacherCloche();
 
         // Les préparations prêtes, côte à côte ; on sert en glissant un plat jusqu'au client (Règles.txt)
+        // (on crée d'abord les 3 places, puis on rend les plats attrapables : sinon les copies
+        //  héritent de la place de départ du premier plat et se posent dessus)
         plats = new PlatsPrets(bol, contenuBol, fiole, contenuFiole, texteService, null, new Vector2(EcartPlats, 0f));
+        plats.Obtenir(2);
         for (int i = 0; i < 3; i++)
         {
             PlatsPrets.Place place = plats.Obtenir(i);

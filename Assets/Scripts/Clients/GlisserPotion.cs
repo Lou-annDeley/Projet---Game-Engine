@@ -10,6 +10,7 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 {
     public ComptoirController comptoir;
     public int index;   // n° de la préparation prête (0 = la première)
+    public Vector2 Depart { get { Preparer(); return depart; } }
 
     RectTransform rt;
     Vector2 depart;
@@ -26,6 +27,13 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         depart = rt.anchoredPosition;
         // Le bol et la fiole doivent pouvoir être attrapés à la souris
         foreach (Image image in GetComponentsInChildren<Image>(true)) image.raycastTarget = true;
+    }
+
+    // La place de départ devient la position actuelle (plat copié puis déplacé)
+    public void FixerPlace()
+    {
+        Preparer();
+        depart = rt.anchoredPosition;
     }
 
     void OnDisable()
