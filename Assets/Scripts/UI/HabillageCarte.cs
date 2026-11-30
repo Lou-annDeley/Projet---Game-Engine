@@ -12,7 +12,7 @@ public static class HabillageCarte
     const string NomScene = "MenuCarte";
     const string NomCanvas = "Proto_Canvas";
 
-    // Les 8 clairières du chemin, en pixels depuis le centre de la carte (960 x 1080)
+    // Les 8 clairières du chemin, en pixels depuis le centre de la carte (illustration 1920 x 1080, chemin au centre)
     static readonly Vector2[] positions =
     {
         new Vector2(-166, -478), new Vector2(189, -364), new Vector2(-177, -252), new Vector2(195, -127),
@@ -60,7 +60,7 @@ public static class HabillageCarte
             go.transform.SetAsFirstSibling();
             var rt = (RectTransform)go.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(960, 1080);
+            rt.sizeDelta = new Vector2(1920, 1080);   // toute la largeur de l'écran
             rt.anchoredPosition = Vector2.zero;
             var img = go.GetComponent<Image>();
             img.sprite = fond;
