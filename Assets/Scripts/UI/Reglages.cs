@@ -11,9 +11,10 @@ using UnityEngine.UI;
 public class Reglages : MonoBehaviour
 {
     // ---- Réglages de l'engrenage ----
-    static readonly Vector2 coinEngrenage = new Vector2(1f, 0f);      // (1, 0) = en bas à droite
-    static readonly Vector2 decalageEngrenage = new Vector2(-46f, 46f);
-    const float tailleEngrenage = 58f;
+    static readonly Vector2 coinEngrenage = new Vector2(0f, 1f);      // (0, 1) = en haut à gauche, (1, 0) = en bas à droite
+    static readonly Vector2 decalageEngrenage = new Vector2(42f, -35f);  // dans le bandeau du HUD (70 de haut)
+    const float tailleEngrenage = 50f;
+    const int margeBandeau = 90;                                         // le texte du HUD commence après l'engrenage
 
     const string RegleEtoiles =
         "<b>1 étoile</b> : tous les clients du niveau sont servis.\n\n" +
@@ -65,7 +66,7 @@ public class Reglages : MonoBehaviour
         var voile = CreerImage(canvasGO.transform, "Voile", null, new Color(0f, 0f, 0f, 0.55f));
         voile.raycastTarget = true;
         Etirer(voile.rectTransform);
-        ConstruirePanneau(voile.transform, Vector2.zero, Fermer);
+        ConstruirePanneau(voile.transform, Vector2.zero, Fermer, RetourMenu);
         panneau = voile.gameObject;
         panneau.SetActive(false);
     }
@@ -75,7 +76,33 @@ public class Reglages : MonoBehaviour
         // Pas d'engrenage par-dessus le menu principal (il a déjà son bouton Réglages)
         bool menuOuvert = FindFirstObjectByType<MenuPrincipal>() != null;
         engrenage.SetActive(!menuOuvert && !panneau.activeSelf);
+
+        // Le texte du bandeau du HUD (pièces...) laisse la place à l'engrenage
+        foreach (var groupe in FindObjectsByType<HorizontalLayoutGroup>(FindObjectsSortMode.None))
+            if (groupe.name == "Bandeau" && groupe.padding.left < margeBandeau)
+            {
+                RectOffset p = groupe.padding;
+                groupe.padding = new RectOffset(margeBandeau, p.right, p.top, p.bottom);   // recalcule la mise en page
+            }
         if (menuOuvert && panneau.activeSelf) Fermer();
+    }
+
+    // Abandonne le niveau en cours, revient à la carte et ouvre le menu principal
+    void RetourMenu()
+    {
+        panneau.SetActive(false);
+        Time.timeScale = 1f;
+        if (SceneManager.GetActiveScene().name == GameManager.SceneCarte) { MenuPrincipal.Ouvrir(true); return; }
+        SceneManager.sceneLoaded += MenuApresChargement;
+        if (GameManager.Instance != null) GameManager.Instance.RetourCarte();
+        else SceneManager.LoadScene(GameManager.SceneCarte);
+    }
+
+    static void MenuApresChargement(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != GameManager.SceneCarte) return;
+        SceneManager.sceneLoaded -= MenuApresChargement;
+        MenuPrincipal.Ouvrir(true);
     }
 
     void Ouvrir()
@@ -94,7 +121,7 @@ public class Reglages : MonoBehaviour
 
     // ================= Panneau (partagé avec le menu principal) =================
 
-    public static GameObject ConstruirePanneau(Transform parent, Vector2 position, UnityAction retour)
+    public static GameObject ConstruirePanneau(Transform parent, Vector2 position, UnityAction retour, UnityAction menu = null)
     {
         Font cinzel = Resources.Load<Font>("Polices/Cinzel-Bold");
         Font fell = Resources.Load<Font>("Polices/IMFellEnglish-Regular");
@@ -126,15 +153,26 @@ public class Reglages : MonoBehaviour
         regles.alignment = TextAnchor.UpperLeft;
 
         // Bouton Retour (rectangle uni : HabillageInterface pose la plaque de bois et le cadre en laiton)
-        var bouton = CreerImage(p, "Bouton_Retour", null, Palette.Lavande);
+        if (menu == null) Bouton(p, cinzel, "Retour", Palette.Lavande, new Vector2(0, -215), retour);
+        else
+        {
+            Bouton(p, cinzel, "Reprendre", Palette.MagentaPotion, new Vector2(-170, -215), retour);
+            Bouton(p, cinzel, "Menu principal", Palette.Lavande, new Vector2(170, -215), menu);
+        }
+        return racine;
+    }
+
+    // Bouton : rectangle uni (HabillageInterface pose la plaque de bois et le cadre en laiton)
+    static void Bouton(Transform parent, Font police, string libelle, Color couleur, Vector2 position, UnityAction action)
+    {
+        var bouton = CreerImage(parent, "Bouton_" + libelle, null, couleur);
         bouton.raycastTarget = true;
-        bouton.rectTransform.anchoredPosition = new Vector2(0, -215);
+        bouton.rectTransform.anchoredPosition = position;
         bouton.rectTransform.sizeDelta = new Vector2(300, 70);
         var b = bouton.gameObject.AddComponent<Button>();
         b.targetGraphic = bouton;
-        b.onClick.AddListener(retour);
-        Texte(bouton.transform, "Retour", cinzel, 28, Palette.Encre, Vector2.zero, new Vector2(280, 64));
-        return racine;
+        b.onClick.AddListener(action);
+        Texte(bouton.transform, libelle, police, 28, Palette.Encre, Vector2.zero, new Vector2(280, 64));
     }
 
     // Curseur de volume : tube en laiton (mêmes images que les barres du jeu) + bouton rond
@@ -235,6 +273,7 @@ public class TourneAuSurvol : MonoBehaviour, UnityEngine.EventSystems.IPointerEn
     bool survol;
     public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) => survol = true;
     public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => survol = false;
+    void OnDisable() => survol = false;     // caché pendant les réglages : il ne doit plus tourner après
     void Update()
     {
         if (survol) transform.Rotate(0f, 0f, -90f * Time.unscaledDeltaTime);

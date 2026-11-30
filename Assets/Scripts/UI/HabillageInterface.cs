@@ -31,7 +31,7 @@ public class HabillageInterface : MonoBehaviour
     static HabillageInterface instance;
     Sprite sFond, sCadre, sParcheminH, sParcheminV;
     Font cinzel, fell;
-    Sprite sLouche, sLueur;
+    Sprite sLouche, sLueur, sLueurRonde;
     // Point de l'image de la louche qui suit la souris (0,0 = bas gauche ; 1,1 = haut droite) : le creux de la louche
     static readonly Vector2 piedLouche = new Vector2(0.17f, 0.29f);
     readonly HashSet<int> faits = new HashSet<int>();
@@ -57,6 +57,7 @@ public class HabillageInterface : MonoBehaviour
         fell = Resources.Load<Font>("Polices/IMFellEnglish-Regular");
         sLouche = Resources.Load<Sprite>("Interface/louche");
         sLueur = Resources.Load<Sprite>("Interface/lueur");
+        sLueurRonde = Resources.Load<Sprite>("Interface/lueur_ronde");
     }
 
     // Chaque image, chaque bouton n'est habillé qu'une fois, dans la même image que sa création
@@ -83,19 +84,23 @@ public class HabillageInterface : MonoBehaviour
             if (t.name == "Message" && t.GetComponent<BandeauMessage>() == null) PoserBandeau(t);           // consignes sur un parchemin
         }
 
-        // Démo : lueur douce autour de ce qu'il faut cliquer (au lieu d'un rectangle jaune par-dessus)
+        // Démo : halo ovale et doux autour de ce qu'il faut cliquer (pas de coins carrés)
         foreach (var demo in FindObjectsByType<DemoUI>(FindObjectsSortMode.None))
-            if (demo.imageSurbrillance != null && sLueur != null)
+            if (demo.imageSurbrillance != null && sLueurRonde != null)
             {
                 var halo = demo.imageSurbrillance;
-                if (halo.sprite != sLueur)
+                if (halo.sprite != sLueurRonde)
                 {
-                    halo.sprite = sLueur;
-                    halo.type = Image.Type.Sliced;
+                    halo.sprite = sLueurRonde;
+                    halo.type = Image.Type.Simple;
                     halo.raycastTarget = false;
                 }
-                // la démo règle la taille à « cible + 30 » ; la lueur commence au bord de la cible
-                if (halo.gameObject.activeInHierarchy) demo.surbrillance.sizeDelta += new Vector2(42f, 42f);
+                // la démo règle la taille à « cible + 30 » : l'ovale déborde largement pour envelopper la cible
+                if (halo.gameObject.activeInHierarchy)
+                {
+                    Vector2 t = demo.surbrillance.sizeDelta - new Vector2(30f, 30f);
+                    demo.surbrillance.sizeDelta = t * 1.55f + new Vector2(70f, 70f);
+                }
             }
 
         // Tickets de commande : petites cartes en parchemin, lueur magenta pour celui qui est choisi
@@ -221,8 +226,8 @@ public class HabillageInterface : MonoBehaviour
         var bulle = img.GetComponent<BulleDialogue>();
         if (bulle != null && bulle.texteNom != null)
         {
-            bulle.texteNom.fontSize = Mathf.Max(bulle.texteNom.fontSize, 22);
-            bulle.texteNom.color = Palette.VioletMagique;
+            bulle.texteNom.fontSize = Mathf.Max(bulle.texteNom.fontSize, 26);
+            bulle.texteNom.color = Palette.Prune;
         }
         Transform pointe = img.transform.Find("Pointe");
         if (pointe != null) pointe.gameObject.SetActive(false);

@@ -56,6 +56,27 @@ public class HabillageDetails : MonoBehaviour
             HabillerLettre(m.transform);
 
         var carte = FindFirstObjectByType<CarteNiveaux>();
+        if (carte != null) { AgrandirPanneauNiveau(carte); HabillerJauge(carte); }
+
+        // Tickets (comptoir et cuisine) : nom de la recette plus grand, sans sortir du papier
+        foreach (var ticket in FindObjectsByType<TicketUI>(FindObjectsSortMode.None))
+            AgrandirTexteTicket(ticket);
+
+        // Démo : nom « LA SORCIÈRE » plus grand et plus foncé
+        foreach (var demo in FindObjectsByType<DemoUI>(FindObjectsSortMode.None))
+        {
+            if (demo.texte == null || demo.texte.transform.parent == null) continue;
+            Transform nom = demo.texte.transform.parent.Find("Nom");
+            var t = nom != null ? nom.GetComponent<Text>() : null;
+            if (t != null && t.GetComponent<DejaHabille>() == null)
+            {
+                t.gameObject.AddComponent<DejaHabille>();
+                t.fontSize = 24;
+                t.color = Palette.Prune;
+                ((RectTransform)t.transform).sizeDelta += new Vector2(0, 10);
+            }
+        }
+
         if (carte != null && sEtoile != null)
         {
             if (carte.etoilesDetail != null)
@@ -169,13 +190,95 @@ public class HabillageDetails : MonoBehaviour
             var rt = (RectTransform)ticket.transform;
             rt.localScale = Vector3.one * echelleTicketsCuisine;
             rt.anchoredPosition = new Vector2(premierTicketCuisineX + i * ecartTicketsCuisine, rt.anchoredPosition.y);
-            // Nom de la recette en gras, encre bien noire
-            if (ticket.texteRecette != null)
-            {
-                ticket.texteRecette.fontStyle = FontStyle.Bold;
-                ticket.texteRecette.color = Palette.Encre;
-            }
+            if (ticket.texteRecette != null) ticket.texteRecette.color = Palette.Encre;
         }
+    }
+
+    // ---------- Panneau de droite de la carte : plus haut pour que le texte ne passe pas sous JOUER ----------
+    const float allongementPanneauNiveau = 100f;   // le panneau descend de 100 (le haut ne bouge pas)
+    const float descenteJouer = 80f;
+
+    void AgrandirPanneauNiveau(CarteNiveaux carte)
+    {
+        if (carte.boutonJouer == null) return;
+        var panneau = carte.boutonJouer.transform.parent as RectTransform;
+        if (panneau == null || panneau.GetComponent<DejaHabille>() != null) return;
+        panneau.gameObject.AddComponent<DejaHabille>();
+        float d = allongementPanneauNiveau;
+        panneau.sizeDelta += new Vector2(0f, d);
+        panneau.anchoredPosition -= new Vector2(0f, d / 2f);
+        foreach (RectTransform enfant in panneau)                 // les éléments ne bougent pas à l'écran
+            enfant.anchoredPosition += new Vector2(0f, d / 2f);
+        ((RectTransform)carte.boutonJouer.transform).anchoredPosition -= new Vector2(0f, descenteJouer);
+        if (carte.texteObjectifs != null)
+        {
+            var rt = carte.texteObjectifs.rectTransform;          // texte aligné en haut : on l'allonge vers le bas
+            rt.sizeDelta += new Vector2(0f, descenteJouer);
+            rt.anchoredPosition -= new Vector2(0f, descenteJouer / 2f);
+        }
+    }
+
+    // ---------- Jauge « gentille / empoisonneuse » : tube en laiton comme les curseurs des réglages ----------
+    void HabillerJauge(CarteNiveaux carte)
+    {
+        var curseur = carte.curseurEmpoisonnement;
+        if (curseur == null || curseur.parent == null) return;
+        var jauge = (RectTransform)curseur.parent;
+        if (jauge.GetComponent<DejaHabille>() != null) return;
+        jauge.gameObject.AddComponent<DejaHabille>();
+
+        foreach (string n in new[] { "Gentille", "Empoisonneuse" })
+        {
+            Transform t = jauge.Find(n);
+            if (t != null && t.GetComponent<Image>() != null) t.GetComponent<Image>().enabled = false;
+        }
+        float h = jauge.rect.height, pad = 5f;
+        float mult = 48f / (h + 2f * pad);
+        Calque(jauge, "Gorge", "Interface/barre_fond", mult, pad, Image.Type.Sliced).transform.SetAsFirstSibling();
+        var degrade = Calque(jauge, "Degrade", "Interface/jauge_degrade", 1f, 0f, Image.Type.Simple);
+        degrade.transform.SetSiblingIndex(1);
+        Calque(jauge, "Cadre", "Interface/barre_cadre", mult, pad, Image.Type.Sliced).transform.SetSiblingIndex(2);
+
+        // Le curseur (déplacé par le code de Syrine) devient un cran rond en laiton, au-dessus de tout
+        var img = curseur.GetComponent<Image>();
+        if (img != null)
+        {
+            img.sprite = Resources.Load<Sprite>("Interface/bouton_rond");
+            img.color = Color.white;
+            img.preserveAspect = true;
+        }
+        curseur.sizeDelta = new Vector2(h + 16f, h + 16f);
+        curseur.SetAsLastSibling();
+    }
+
+    static Image Calque(RectTransform parent, string nom, string sprite, float mult, float pad, Image.Type type)
+    {
+        var go = new GameObject(nom, typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(-pad, -pad); rt.offsetMax = new Vector2(pad, pad);
+        var img = go.GetComponent<Image>();
+        img.sprite = Resources.Load<Sprite>(sprite);
+        img.type = type;
+        img.pixelsPerUnitMultiplier = mult;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    void AgrandirTexteTicket(TicketUI ticket)
+    {
+        var t = ticket.texteRecette;
+        if (t == null || t.GetComponent<DejaHabille>() != null) return;
+        t.gameObject.AddComponent<DejaHabille>();
+        var rt = t.rectTransform;
+        rt.sizeDelta += new Vector2(0f, 10f);                       // un peu plus de hauteur pour 2 lignes
+        t.resizeTextForBestFit = true;
+        t.resizeTextMaxSize = Mathf.RoundToInt(t.fontSize * 1.4f);  // plus grand si ça tient...
+        t.resizeTextMinSize = Mathf.Max(10, t.fontSize * 2 / 3);    // ...sinon il rétrécit, sans sortir du papier
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Truncate;
+        t.lineSpacing = 0.9f;
     }
 
     // ---------- Lettre du manager ----------
@@ -192,6 +295,8 @@ public class HabillageDetails : MonoBehaviour
             PoserParchemin(papier);
             papier.pixelsPerUnitMultiplier = 0.8f;                  // bords déchirés bien visibles sur une grande lettre
             ((RectTransform)t).sizeDelta += new Vector2(60, 60);
+            foreach (var txt in t.GetComponentsInChildren<Text>(true))
+                if (txt.text.StartsWith("—")) txt.color = Palette.Encre;   // « — Le Manager » en encre noire
             return;
         }
     }
