@@ -12,7 +12,7 @@ public static class HabillageCarte
     const string NomScene = "MenuCarte";
     const string NomCanvas = "Proto_Canvas";
 
-    // Les 8 clairières du chemin, en pixels depuis le centre de la carte (illustration 1920 x 1080, chemin au centre)
+    // Les 8 clairières du chemin, en pixels depuis le centre de la carte (960 x 1080)
     static readonly Vector2[] positions =
     {
         new Vector2(-166, -478), new Vector2(189, -364), new Vector2(-177, -252), new Vector2(195, -127),
@@ -24,7 +24,7 @@ public static class HabillageCarte
     static readonly Vector2 tailleMedaillon = new Vector2(150, 94);
     const float hauteurChiffre = 34f;
     static readonly Vector2 decalageCentre = new Vector2(-6, 17);   // la face du médaillon est au-dessus de son épaisseur
-    const float tailleEtoile = 24f;
+    const float tailleEtoile = 32f;
 
     // Formes provisoires du prototype, cachées une fois la carte illustrée
     static readonly string[] aCacher = { "Ciel_", "Lune", "Halo_Lune", "Tombe", "Citrouille", "Tige", "Chemin" };
@@ -60,8 +60,7 @@ public static class HabillageCarte
             go.transform.SetAsFirstSibling();
             var rt = (RectTransform)go.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(1920, 1080);   // toute la largeur de l'écran
-            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(1920, 1080);   // toute la largeur de l'écran            rt.anchoredPosition = Vector2.zero;
             var img = go.GetComponent<Image>();
             img.sprite = fond;
             img.raycastTarget = false;
