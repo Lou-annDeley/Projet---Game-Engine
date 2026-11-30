@@ -4,6 +4,9 @@ using UnityEngine;
 public enum Humeur { Calme, Enerve, Furieux }
 
 // Comment le client a réagi quand il a été servi (KAN-40)
+// KAN-100 : le client relou change d'avis pendant qu'on prépare, au moment où on le sert, ou pas du tout
+public enum MomentChangement { Jamais, PendantLaPreparation, AuService }
+
 public enum Reaction
 {
     Aucune,      // il attend encore
@@ -23,6 +26,11 @@ public class CommandeClient
     public RecetteData recette;          // commande normale
     public RemedeData remede;            // ou remède, pour un client empoisonné qui revient (KAN-56)
     public bool estDeRetour;
+    public bool estFantome;              // KAN-57 : il hante la boutique jusqu'à la potion anti-fantôme
+    public bool estRelou;                // KAN-100 : pressé, change d'avis, à servir en priorité
+    public bool aChangeDAvis;
+    public MomentChangement changeDAvis;   // quand il change d'avis (tiré au hasard à son arrivée)
+    public float avantChangement = -1f;  // compte à rebours avant qu'il change d'avis
 
     public float patienceMax;
     public float patienceRestante;
@@ -36,8 +44,8 @@ public class CommandeClient
     public string replique = "";
 
     public bool EnTrainDePartir => reaction != Reaction.Aucune;
-    public string Nom => client != null ? client.nom : "Client";
-    public string Metier => client != null ? client.metier : "de passage";
+    public string Nom => estFantome ? "Le fantôme" + (client != null ? " de " + client.nom : "") : client != null ? client.nom : "Client";
+    public string Metier => estFantome ? "fantôme" : client != null ? client.metier : "de passage";
     public string Id => client != null ? client.id : "client_" + numero;
 
     public bool EstUnRemede => remede != null;
@@ -45,7 +53,7 @@ public class CommandeClient
     public List<IngredientData> IngredientsCommande => remede != null ? remede.ingredients : recette.ingredients;
     public int PrixCommande => remede != null ? remede.prixVente : recette.prixVente;
 
-    public float RatioPatience => patienceMax > 0f ? Mathf.Clamp01(patienceRestante / patienceMax) : 0f;
+    public float RatioPatience => estFantome ? 1f : patienceMax > 0f ? Mathf.Clamp01(patienceRestante / patienceMax) : 0f;
 
     // 3 étapes de patience : calme, énervé, furieux (puis il part)
     public Humeur Humeur

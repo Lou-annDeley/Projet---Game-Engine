@@ -20,14 +20,13 @@ MonoBehaviour:
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.54901963, g: 0.36862746, b: 0.23529412, a: 1}
   repliquesCommande:
-  - "Salut ! Je suis l'apprenti du forgeron. Vite, {recette}, mon ma\xEEtre m'attend
-    !"
-  - "Mon ma\xEEtre m'envoie chercher {recette}. Il a dit de ne pas tra\xEEner."
-  repliqueRetour: "C'est encore P\xE9pin ! Mon ma\xEEtre en redemande."
-  repliqueContent: Merci ! Je cours !
+  - "Salut, sorci\xE8re ! Vite, {recette}, ma forge refroidit !"
+  - "Une journ\xE9e \xE0 taper sur l'enclume... Donne-moi {recette}."
+  repliqueRetour: "C'est encore P\xE9pin ! J'en redemande."
+  repliqueContent: "Merci ! \xC7a redonne des forces."
   repliqueMecontent: Mais j'avais dit autre chose...
   repliqueEmpoisonne: "Ouh, \xE7a me fait tout dr\xF4le dans le ventre."
-  repliqueImpatient: "Mon ma\xEEtre va me gronder, tant pis !"
+  repliqueImpatient: Ma forge m'attend, tant pis !
   facteurPatience: 0.8
   commandesPossibles: []
   estFeeCachee: 0

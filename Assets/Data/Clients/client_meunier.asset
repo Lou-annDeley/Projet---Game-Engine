@@ -13,20 +13,20 @@ MonoBehaviour:
   m_Name: client_meunier
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI01
-  nom: Bertrand
-  metier: le meunier
+  nom: "P\xE8re Bertrand"
+  metier: le cueilleur d'herbes
   spriteCalme: {fileID: 21300000, guid: e79f6cb18c107a14aa4163623074304a, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.34901962, g: 0.4862745, b: 0.6901961, a: 1}
   repliquesCommande:
-  - "Bonsoir ! {recette}, s'il vous pla\xEEt... et vite."
-  - "J'ai moulu du grain toute la journ\xE9e. Il me faudrait {recette}."
-  repliqueRetour: Encore moi ! Le moulin attendra.
+  - "Bonsoir ! J'ai les jambes en compote... {recette}, s'il te pla\xEEt."
+  - "J'ai ramass\xE9 des herbes toute la journ\xE9e. Il me faudrait {recette}."
+  repliqueRetour: Encore moi ! Ma hotte est pleine, mon ventre est vide.
   repliqueContent: "Ah, \xE7a, c'est du travail bien fait !"
-  repliqueMecontent: "Ce n'est pas ce que j'ai command\xE9, sorci\xE8re !"
-  repliqueEmpoisonne: "Hmm... \xE7a pique un peu, votre affaire."
-  repliqueImpatient: Mon moulin tourne plus vite que votre service !
+  repliqueMecontent: "Ce n'est pas ce que j'ai demand\xE9, petite !"
+  repliqueEmpoisonne: "Hmm... \xE7a pique un peu, ton affaire."
+  repliqueImpatient: "\xC0 mon \xE2ge, on n'attend plus si longtemps !"
   facteurPatience: 0.9
   commandesPossibles: []
   estFeeCachee: 0

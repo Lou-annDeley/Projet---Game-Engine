@@ -17,13 +17,17 @@ MonoBehaviour:
   difficulte: 0
   nouveautes: "Soupe de carottes brumeuses, potion d'\xE9nergie. Deux commandes \xE0
     la fois."
-  particularite: "Une f\xE9e se cache parmi les clients."
-  nombreClients: 7
-  objectifClients: 5
+  particularite: Tout le monde doit repartir servi.
+  nombreClients: 4
+  objectifClients: 4
   commandesMax: 2
-  dureeSecondes: 240
-  patienceSecondes: 80
-  delaiEntreClients: 5
+  tailleGroupeMin: 1
+  tailleGroupeMax: 1
+  nombreRelous: 0
+  fantomeObligatoire: 0
+  dureeSecondes: 120
+  patienceSecondes: 85
+  delaiEntreClients: 12
   recettes:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}
   - {fileID: 11400000, guid: 0dc96a6b030050c46b910da5279e1c0b, type: 2}

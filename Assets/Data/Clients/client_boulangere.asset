@@ -14,20 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI02
   nom: Mireille
-  metier: "la boulang\xE8re"
+  metier: l'apprentie alchimiste
   spriteCalme: {fileID: 21300000, guid: 791b450623f87f0409d442773083897f, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.64705884, g: 0.38431373, b: 0.3019608, a: 1}
   repliquesCommande:
-  - Bonsoir ma belle ! Tu me ferais {recette} ?
-  - "Je sors du four, il me faut {recette} pour tenir jusqu'\xE0 demain."
-  repliqueRetour: "Me revoil\xE0 ! Ta derni\xE8re pr\xE9paration m'a fait un bien
-    fou."
-  repliqueContent: "D\xE9licieux ! Je t'apporterai une brioche."
+  - Bonsoir ! Tu me ferais {recette} ? Je veux voir comment tu t'y prends.
+  - "J'ai rat\xE9 toutes mes fioles aujourd'hui... Il me faut {recette}."
+  repliqueRetour: "Me revoil\xE0 ! J'ai pris des notes la derni\xE8re fois."
+  repliqueContent: Parfait ! Je note la recette.
   repliqueMecontent: "Oh... ce n'est pas du tout \xE7a."
   repliqueEmpoisonne: C'est... original. Je crois.
-  repliqueImpatient: "Mes pains vont br\xFBler, je file !"
+  repliqueImpatient: "Mon chaudron va d\xE9border, je file !"
   facteurPatience: 1.2
   commandesPossibles:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}

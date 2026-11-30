@@ -20,6 +20,17 @@ public class NiveauData : ScriptableObject
     [Tooltip("Commandes en même temps (4 au maximum)")]
     [Range(1, 4)] public int commandesMax = 1;
 
+    [Header("Arrivées (KAN-38) et clients relous (KAN-100)")]
+    [Tooltip("Les clients arrivent par groupes de min à max (Règles : par 2 au niveau 3, par 3-4 ensuite)")]
+    [Range(1, 4)] public int tailleGroupeMin = 1;
+    [Range(1, 4)] public int tailleGroupeMax = 1;
+    [Tooltip("Nombre de clients relous dans la journée (Règles : 1 aux niveaux 3-5, 2 aux niveaux 6-8)")]
+    [Range(0, 4)] public int nombreRelous;
+
+    [Header("Fantôme (KAN-57)")]
+    [Tooltip("Un fantôme vient forcément en milieu de journée, même sans client mort")]
+    public bool fantomeObligatoire;
+
     [Header("Temps (en secondes)")]
     [Tooltip("Durée de la journée : après, plus aucun client n'entre")]
     public float dureeSecondes = 240f;

@@ -113,7 +113,8 @@ public class CarteNiveaux : MonoBehaviour
             "<b>Objectif</b>\n" +
             "•  Servir " + choisi.objectifClients + " clients sur " + choisi.nombreClients + "\n" +
             "•  Journée de " + minutes + " minutes\n" +
-            "•  Jusqu'à " + choisi.commandesMax + (choisi.commandesMax > 1 ? " commandes" : " commande") + " en même temps\n\n" +
+            "•  Jusqu'à " + choisi.commandesMax + (choisi.commandesMax > 1 ? " commandes" : " commande") + " en même temps\n" +
+            "Ingrédients " + QualiteIngredients.NomQualite(QualiteIngredients.QualiteDuNiveau(choisi.numero)) + "\n\n" +
             "<b>Nouveautés</b>\n" + choisi.nouveautes +
             (string.IsNullOrEmpty(choisi.particularite) ? "" : "\n\n<i>" + choisi.particularite + "</i>");
 
@@ -125,7 +126,8 @@ public class CarteNiveaux : MonoBehaviour
         texteJouer.text = ouvert ? "JOUER" : "VERROUILLÉ";
     }
 
-    // Jauge « sorcière gentille ↔ empoisonneuse » (prépare KAN-55)
+    // Jauge « sorcière gentille ↔ empoisonneuse » (KAN-55) : les étoiles tirent vers la gauche,
+    // les clients empoisonnés vers la droite (un empoisonné compte comme 3 étoiles)
     void AfficherProgression()
     {
         int debloques = Mathf.Min(gm.NiveauMaxDebloque, liste.niveaux.Count);
@@ -135,9 +137,13 @@ public class CarteNiveaux : MonoBehaviour
             "Étoiles : " + gm.EtoilesTotales + " / " + liste.niveaux.Count * 3 + "\n" +
             "Clients empoisonnés : " + gm.EmpoisonnesTotal;
 
-        float ratio = Mathf.Clamp01(gm.EmpoisonnesTotal / (float)(GameManager.SeuilFinEmpoisonneuse * 2));
+        float ratio = Mathf.Clamp01(gm.Penchant);
         curseurEmpoisonnement.anchoredPosition = new Vector2(
             -largeurJauge / 2f + ratio * largeurJauge, curseurEmpoisonnement.anchoredPosition.y);
+
+        Transform note = texteProgression.transform.parent.Find("Note");
+        Text texteNote = note != null ? note.GetComponent<Text>() : null;
+        if (texteNote != null) texteNote.text = "Les étoiles te gardent gentille, le poison te fait basculer...";
     }
 
     public static Color CouleurDifficulte(Difficulte d)
