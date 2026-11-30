@@ -189,8 +189,8 @@ public class Grimoire : MonoBehaviour
         if (place == 0) detail.text = "Rien ici pour l'instant.";
         else if (onglet == Onglet.Poisons)
             detail.text = "<b><size=40>Recettes secrètes</size></b>\n\n" +
-                          "Pour empoisonner un client, prépare <b>la recette qu'il a commandée</b>, " +
-                          "mais remplace <b>UN</b> de ses ingrédients par un <color=#6BA027><b>ingrédient vert</b></color>.\n\n" +
+                          "Pour empoisonner un client, prépare la recette qu'il a commandée, " +
+                          "mais remplace un de ses ingrédients par un <color=#6BA027>ingrédient vert</color>.\n\n" +
                           "Le client ne remarque rien... et le manager te paie double.\n\n" +
                           "<b>Astuce (facultatif) :</b> sers-lui d'abord un <b>Philtre d'oubli</b>. " +
                           "Il s'endort et sa patience s'arrête : tu as le temps de préparer sa potion empoisonnée.\n\n" +
@@ -227,7 +227,7 @@ public class Grimoire : MonoBehaviour
             : "<color=#6BA027><b>un ingrédient vert</b></color>";
         return $"<b><size=44>{r.nom} empoisonnée</size></b>\n<i>Recette secrète</i>\n\n" +
                $"<b>Recette normale :</b>\n{Puces(r.ingredients)}\n\n" +
-               $"Remplace <b>UN</b> de ces ingrédients par {conseil}.\n\n" +
+               $"Remplace un de ces ingrédients par {conseil}.\n\n" +
                $"<i>Le client paie sans rien remarquer... et le manager double la mise.</i>";
     }
 
