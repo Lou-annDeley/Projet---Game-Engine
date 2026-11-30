@@ -77,7 +77,11 @@ public class PlatsPrets
         var copie = Object.Instantiate(modele, modele.transform.parent, false);
         copie.name = modele.name + "_" + Mathf.RoundToInt(decalage.magnitude);
         var rt = (RectTransform)copie.transform;
-        rt.anchoredPosition = ((RectTransform)modele.transform).anchoredPosition + decalage;
+        GlisserPotion glisserModele = modele.GetComponent<GlisserPotion>();
+        Vector2 base_ = glisserModele != null ? glisserModele.Depart : ((RectTransform)modele.transform).anchoredPosition;
+        rt.anchoredPosition = base_ + decalage;
+        GlisserPotion glisser = copie.GetComponent<GlisserPotion>();
+        if (glisser != null) glisser.FixerPlace();   // sinon il reviendrait sur le plat d'origine
         copie.SetActive(false);
         return copie;
     }
