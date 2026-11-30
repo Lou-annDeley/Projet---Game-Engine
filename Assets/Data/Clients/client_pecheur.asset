@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: client_pecheur
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI09
-  nom: "Capitaine Barnab\xE9"
-  metier: "le p\xEAcheur"
+  nom: "Barnab\xE9"
+  metier: le colporteur
   spriteCalme: {fileID: 21300000, guid: 3f40ac4d2e69ee64791fe22af8690da0, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.24313726, g: 0.43137255, b: 0.6039216, a: 1}
   repliquesCommande:
-  - "Oh\xE9 ! Il me faut {recette}, et que \xE7a saute !"
-  - Trois jours en mer... Donnez-moi {recette}.
-  repliqueRetour: "Le vent m'a ramen\xE9 au port."
-  repliqueContent: Mille sabords, c'est fameux !
-  repliqueMecontent: "\xC7a, c'est bon pour les poissons !"
-  repliqueEmpoisonne: Le sol tangue... ou c'est moi ?
-  repliqueImpatient: "La mar\xE9e n'attend pas !"
+  - Bonsoir ! Je vends de tout, sauf {recette}. Tu m'en fais ?
+  - "Trois villages \xE0 pied aujourd'hui... Donne-moi {recette}."
+  repliqueRetour: "La route m'a ramen\xE9 chez toi."
+  repliqueContent: Je vais en parler dans tous les villages !
+  repliqueMecontent: "Je ne pourrai m\xEAme pas revendre \xE7a."
+  repliqueEmpoisonne: Bizarre... ma lanterne bouge toute seule.
+  repliqueImpatient: Ma route est longue, je repasserai !
   facteurPatience: 1
   commandesPossibles: []
   estFeeCachee: 0
-  niveauApparition: 5
+  niveauApparition: 3

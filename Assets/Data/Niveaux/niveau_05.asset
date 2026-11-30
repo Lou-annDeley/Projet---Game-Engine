@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: niveau_05
   m_EditorClassIdentifier: Assembly-CSharp::NiveauData
   numero: 5
-  nom: "La larme d'\xE9toile"
+  nom: La lettre du manager
   difficulte: 2
-  nouveautes: "Le poison se d\xE9bloque : belladone, champignon pourpre, digitale.
-    Soupe du sorcier, \xE9lixir de chance."
-  particularite: "Un client empoisonn\xE9 finit toujours par revenir... il lui faut
-    un rem\xE8de."
-  nombreClients: 10
-  objectifClients: 8
+  nouveautes: "Le poison se d\xE9bloque, et le manager paie double les potions empoisonn\xE9es.
+    Soupe du sorcier, \xE9lixir de chance, philtre d'oubli."
+  particularite: 'Le philtre d''oubli endort un client : il attend sans perdre patience.'
+  nombreClients: 7
+  objectifClients: 7
   commandesMax: 4
-  dureeSecondes: 300
-  patienceSecondes: 60
-  delaiEntreClients: 4
+  tailleGroupeMin: 3
+  tailleGroupeMax: 4
+  nombreRelous: 1
+  fantomeObligatoire: 0
+  dureeSecondes: 240
+  patienceSecondes: 135
+  delaiEntreClients: 50
   recettes:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}
   - {fileID: 11400000, guid: 0dc96a6b030050c46b910da5279e1c0b, type: 2}
@@ -34,4 +37,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fb93c42682a9afb4f8259023015a7733, type: 2}
   - {fileID: 11400000, guid: 50b8f117d64067b4a85b0d5a00da6dcb, type: 2}
   - {fileID: 11400000, guid: 332d43061fa2eaf4a9d837984c14f9bb, type: 2}
+  - {fileID: 11400000, guid: 3a3adbb873fb08744ba8cbb9028ca3bb, type: 2}
   avecDemo: 0

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: client_notaire
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI07
-  nom: "Ma\xEEtre Corbin"
-  metier: le notaire
+  nom: Corbin
+  metier: le jeune scribe
   spriteCalme: {fileID: 21300000, guid: 218efb85e785016439f11c4a1611e628, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
@@ -22,11 +22,11 @@ MonoBehaviour:
   repliquesCommande:
   - "Je souhaiterais, dans les r\xE8gles, {recette}."
   - 'Article premier : je veux {recette}. Article deux : rapidement.'
-  repliqueRetour: Je reviens, comme convenu par contrat.
+  repliqueRetour: "Je reviens, comme not\xE9 dans mon registre."
   repliqueContent: Tout est en ordre. Parfait.
   repliqueMecontent: "Ceci n'est pas conforme \xE0 ma commande."
   repliqueEmpoisonne: "Je... note un l\xE9ger vertige."
-  repliqueImpatient: Le temps, c'est de l'argent. Adieu.
+  repliqueImpatient: Le temps, c'est de l'encre perdue. Adieu.
   facteurPatience: 0.9
   commandesPossibles: []
   estFeeCachee: 0

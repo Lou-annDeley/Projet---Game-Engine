@@ -20,6 +20,7 @@ public class ComptoirController : MonoBehaviour
     Image[] morceauxCape;
     public Image capuche;
     public Image tete;
+    [Tooltip("Image du client (sprites de Lou-Ann). Le canvas des clients est rangé entre le fond (-100) et le comptoir (50).")]
     public Image spriteClient;
     [Tooltip("Visage provisoire : sourcils et bouche bougent selon l'humeur")]
     public RectTransform sourcilGauche;
@@ -44,11 +45,26 @@ public class ComptoirController : MonoBehaviour
 
     const float PositionClient = -540f;
     const float HorsEcran = -1350f;
+    // Fantôme (consigne de Lou-Ann) : transparence A = 190 et léger flottement de haut en bas
+    const float AlphaFantome = 190f / 255f;
+    const float AmplitudeFlottement = 14f;
+    float hauteurClient = float.NaN;
 
     GameManager gm;
     CommandeClient clientAffiche;
     int compteurGainsVu;
     float tempsGain;
+
+    // Vrai si le point de l'écran tombe sur le client affiché (sa silhouette ou son image)
+    public bool EstSurLeClient(Vector2 pointEcran)
+    {
+        if (client == null || !client.gameObject.activeInHierarchy) return false;
+        Canvas canvas = client.GetComponentInParent<Canvas>();
+        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        if (RectTransformUtility.RectangleContainsScreenPoint(client, pointEcran, camera)) return true;
+        return spriteClient != null && spriteClient.gameObject.activeInHierarchy &&
+               RectTransformUtility.RectangleContainsScreenPoint(spriteClient.rectTransform, pointEcran, camera);
+    }
 
     void Start()
     {
@@ -60,7 +76,22 @@ public class ComptoirController : MonoBehaviour
 
         rubanCuisine.onClick.AddListener(() => gm.AllerA(GameManager.SceneCuisine));
         rubanBoutique.onClick.AddListener(() => gm.AllerA(GameManager.SceneBoutique));
-        cloche.onClick.AddListener(() => gm.Servir());
+        // On sert en glissant le plat jusqu'au client : la cloche ne sert plus qu'à le rappeler
+        cloche.onClick.AddListener(() => gm.Indiquer("Glisse le plat du comptoir jusqu'au client pour le servir."));
+
+        // Ligne d'aide en bas : on ne sert plus avec Espace
+        Text aide = cloche.transform.parent != null ? cloche.transform.parent.Find("Touches")?.GetComponent<Text>() : null;
+        if (aide != null) aide.text = "Tab cuisine  ·  B boutique  ·  1-4 tickets  ·  glisse le plat jusqu'au client";
+
+        // La démo montre le plat à glisser, plus la cloche
+        DemoUI demo = FindFirstObjectByType<DemoUI>();
+        if (demo != null && demo.cibles != null && demo.cibles.Length > (int)EtapeDemo.Servir && bol != null)
+            demo.cibles[(int)EtapeDemo.Servir] = (RectTransform)bol.transform;
+
+        // On sert en glissant le bol ou la fiole jusqu'au client (Règles.txt)
+        foreach (GameObject potion in new[] { bol, fiole })
+            if (potion != null && potion.GetComponent<GlisserPotion>() == null)
+                potion.AddComponent<GlisserPotion>().comptoir = this;
 
         // En revenant de la cuisine, le client est déjà là : pas d'entrée animée
         clientAffiche = gm.Selection;
@@ -91,7 +122,6 @@ public class ComptoirController : MonoBehaviour
 
         if (clavier.tabKey.wasPressedThisFrame) gm.AllerA(GameManager.SceneCuisine);
         if (clavier.bKey.wasPressedThisFrame) gm.AllerA(GameManager.SceneBoutique);
-        if (clavier.spaceKey.wasPressedThisFrame) gm.Servir();
         if (clavier.digit1Key.wasPressedThisFrame) gm.Selectionner(0);
         if (clavier.digit2Key.wasPressedThisFrame) gm.Selectionner(1);
         if (clavier.digit3Key.wasPressedThisFrame) gm.Selectionner(2);
@@ -124,25 +154,42 @@ public class ComptoirController : MonoBehaviour
 
         // Apparence : sprite de Lou-Ann s'il existe, sinon formes provisoires
         Color couleur = c.client != null ? c.client.couleurProvisoire : Palette.BleuBrume;
-        Sprite sprite = c.client != null ? c.client.SpritePour(c.Humeur) : null;
+        Sprite sprite = c.estFantome ? (gm.Liste != null ? gm.Liste.spriteFantome : null)
+                                     : c.client != null ? c.client.SpritePour(c.Humeur) : null;
         spriteClient.gameObject.SetActive(sprite != null);
         cape.gameObject.SetActive(sprite == null);
-        if (sprite != null) spriteClient.sprite = sprite;
+        if (sprite != null)
+        {
+            spriteClient.sprite = sprite;
+            if (!FeesManager.EstRevelee(c, out _))   // la fée révélée garde le fondu de Sarah
+                spriteClient.color = c.estFantome ? Palette.AvecAlpha(Color.white, AlphaFantome) : Color.white;
+        }
+        Flotter(c.estFantome);
 
+        // Fantôme provisoire (sans image) : bleu brume et transparent (KAN-57)
+        if (c.estFantome) couleur = Palette.AvecAlpha(Palette.BleuBrume, 0.55f);
         if (morceauxCape == null) morceauxCape = cape.GetComponentsInChildren<Image>(true);   // cape + épaules
         foreach (Image morceau in morceauxCape) morceau.color = couleur;
-        capuche.color = Color.Lerp(couleur, Palette.Contour, 0.25f);
+        capuche.color = c.estFantome ? Palette.AvecAlpha(Palette.Parchemin, 0.45f) : Color.Lerp(couleur, Palette.Contour, 0.25f);
         // Vert = poison : le client empoisonné repart avec le teint vert
         Color peau = Palette.Hex("#F2D2B6");
         if (c.reaction == Reaction.Empoisonne || (c.EstUnRemede && c.reaction == Reaction.Aucune))
             peau = Color.Lerp(peau, Palette.VertPoison, 0.45f);
-        if (c.reaction == Reaction.Mort) peau = Palette.AvecAlpha(Palette.BleuBrume, 0.6f);
+        if (c.reaction == Reaction.Mort || c.estFantome) peau = Palette.AvecAlpha(Palette.Parchemin, 0.6f);
         tete.color = peau;
         DessinerVisage(c);
 
         bulle.gameObject.SetActive(auComptoir);
-        string nom = c.client != null ? c.client.NomComplet : "Client";
+        string nom = c.estFantome ? c.Nom : c.client != null ? c.client.NomComplet : "Client";
         bulle.Afficher(nom.ToUpper(), c.replique);
+    }
+
+    // Le fantôme flotte doucement de haut en bas ; les autres clients restent posés
+    void Flotter(bool fantome)
+    {
+        if (float.IsNaN(hauteurClient)) hauteurClient = client.anchoredPosition.y;
+        float y = fantome ? hauteurClient + Mathf.Sin(Time.time * 2.2f) * AmplitudeFlottement : hauteurClient;
+        client.anchoredPosition = new Vector2(client.anchoredPosition.x, y);
     }
 
     void DeplacerClient(float x)
@@ -208,8 +255,20 @@ public class ComptoirController : MonoBehaviour
             texteService.text = "";
         }
 
-        cloche.interactable = gm.PeutServir;
-        texteCloche.text = gm.PeutServir ? "Servir" : "Cloche";
+        cloche.interactable = true;
+        texteCloche.text = gm.PeutServir ? "Glisse le plat !" : "";
+        CacherToucheEspace();
+    }
+
+    // L'habillage de Lou-Ann pose une étiquette « Espace » sur la cloche : on ne sert plus avec Espace
+    bool toucheEspaceCachee;
+    void CacherToucheEspace()
+    {
+        if (toucheEspaceCachee) return;
+        Transform etiquette = cloche.transform.Find("Touche_Espace");
+        if (etiquette == null) return;
+        etiquette.gameObject.SetActive(false);
+        toucheEspaceCachee = true;
     }
 
     // « +12 » qui s'envole du pot à pièces

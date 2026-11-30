@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI10
   nom: "C\xE9leste"
-  metier: la voyageuse
+  metier: la diseuse de bonne aventure
   spriteCalme: {fileID: 21300000, guid: eb0ebd3ab02080540961e385cca53e16, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.49019608, g: 0.35686275, b: 0.6509804, a: 1}
   repliquesCommande:
-  - "Je viens de tr\xE8s loin pour go\xFBter {recette}."
-  - Avant de reprendre la route, je prendrais bien {recette}.
-  repliqueRetour: Je repasse avant de reprendre la route.
-  repliqueContent: Merci. Je n'oublierai pas ta gentillesse.
-  repliqueMecontent: Dommage. On m'avait dit tant de bien de toi.
-  repliqueEmpoisonne: "...Tu as fait un choix, sorci\xE8re."
-  repliqueImpatient: La route m'appelle.
-  facteurPatience: 1.2
+  - J'ai lu dans les cartes que tu me servirais {recette}.
+  - "Les \xE9toiles m'ont conduite ici. Je prendrai {recette}."
+  repliqueRetour: Les cartes m'avaient dit que je reviendrais.
+  repliqueContent: "Je savais que tu r\xE9ussirais."
+  repliqueMecontent: "Les cartes s'\xE9taient tromp\xE9es sur toi."
+  repliqueEmpoisonne: "\xC7a, je ne l'avais pas vu venir."
+  repliqueImpatient: Mon avenir est ailleurs, visiblement.
+  facteurPatience: 1.1
   commandesPossibles: []
   estFeeCachee: 1
   niveauApparition: 5

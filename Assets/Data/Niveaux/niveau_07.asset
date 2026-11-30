@@ -15,14 +15,20 @@ MonoBehaviour:
   numero: 7
   nom: "La boutique hant\xE9e"
   difficulte: 3
-  nouveautes: "M\xE9ga-potion anti-fant\xF4me."
-  particularite: "Un fant\xF4me arrive forc\xE9ment en milieu de journ\xE9e."
-  nombreClients: 12
+  nouveautes: "Potion anti-fant\xF4me : poussi\xE8re de f\xE9e, herbe lunaire, eau
+    de source pure."
+  particularite: "Un fant\xF4me arrive forc\xE9ment en milieu de journ\xE9e. Pas
+    chass\xE9 \xE0 la fin de la journ\xE9e : niveau perdu."
+  nombreClients: 9
   objectifClients: 9
   commandesMax: 4
-  dureeSecondes: 330
-  patienceSecondes: 50
-  delaiEntreClients: 3
+  tailleGroupeMin: 3
+  tailleGroupeMax: 4
+  nombreRelous: 2
+  fantomeObligatoire: 1
+  dureeSecondes: 240
+  patienceSecondes: 180
+  delaiEntreClients: 30
   recettes:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}
   - {fileID: 11400000, guid: 0dc96a6b030050c46b910da5279e1c0b, type: 2}
@@ -32,4 +38,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fb93c42682a9afb4f8259023015a7733, type: 2}
   - {fileID: 11400000, guid: 50b8f117d64067b4a85b0d5a00da6dcb, type: 2}
   - {fileID: 11400000, guid: 332d43061fa2eaf4a9d837984c14f9bb, type: 2}
+  - {fileID: 11400000, guid: 3a3adbb873fb08744ba8cbb9028ca3bb, type: 2}
   avecDemo: 0

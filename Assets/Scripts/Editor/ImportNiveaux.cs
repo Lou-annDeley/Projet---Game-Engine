@@ -6,7 +6,7 @@ using UnityEngine;
 // et la liste qui les relie à la carte. Les recettes sont celles de Sarah
 // (menu 3Witches > Créer les recettes de l'Excel) : on ne les recrée pas.
 // Menu en haut de Unity : 3Witches > Créer les niveaux
-// Les fiches déjà créées ne sont pas écrasées : l'équilibrage (KAN-53) se fait dans l'Inspector.
+// Relancer le menu remet les valeurs de ce tableau (équilibrage KAN-53) dans les fiches.
 public static class ImportNiveaux
 {
     const string DossierIngredients = "Assets/Data/Ingredients";
@@ -23,40 +23,45 @@ public static class ImportNiveaux
         public Difficulte difficulte;
         public float duree, patience, delai;
         public bool demo;
+        public bool fantome;
+        public int groupeMin, groupeMax, relous;
     }
 
+    // Valeurs de Règles.txt (24/11) : durée et nombre de clients ; objectif = servir tous les clients.
+    // Patience et délais réglés par simulation (KAN-53) : un joueur qui prépare une commande en
+    // 20 à 25 s sert tout le monde ; un joueur deux fois plus lent perd des clients dès le niveau 3.
     static readonly LigneNiveau[] niveaux =
     {
         new LigneNiveau { numero = 1, nom = "Ouverture de la boutique", difficulte = Difficulte.Facile,
-            clients = 5, objectif = 3, commandesMax = 1, duree = 240, patience = 90, delai = 4, demo = true,
+            clients = 3, commandesMax = 1, duree = 120, patience = 90, delai = 12, groupeMin = 1, groupeMax = 1, demo = true,
             nouveautes = "Soupe de citrouille, soupe de champignons.",
             particularite = "Une démo guidée pour apprendre les touches et le service." },
         new LigneNiveau { numero = 2, nom = "Les premiers habitués", difficulte = Difficulte.Facile,
-            clients = 7, objectif = 5, commandesMax = 2, duree = 240, patience = 80, delai = 5,
+            clients = 4, commandesMax = 2, duree = 120, patience = 85, delai = 12, groupeMin = 1, groupeMax = 1,
             nouveautes = "Soupe de carottes brumeuses, potion d'énergie. Deux commandes à la fois.",
-            particularite = "Une fée se cache parmi les clients." },
-        new LigneNiveau { numero = 3, nom = "Le rayon interdit", difficulte = Difficulte.Moyen,
-            clients = 8, objectif = 6, commandesMax = 3, duree = 270, patience = 75, delai = 5,
-            nouveautes = "Potion de soin. Trois commandes à la fois.",
-            particularite = "Le rayon interdit est là... mais il reste fermé pour l'instant." },
+            particularite = "Tout le monde doit repartir servi." },
+        new LigneNiveau { numero = 3, nom = "Le client relou", difficulte = Difficulte.Moyen,
+            clients = 5, commandesMax = 3, duree = 180, patience = 110, delai = 50, groupeMin = 2, groupeMax = 2, relous = 1,
+            nouveautes = "Potion de soin. Les clients arrivent par deux. Certains ingrédients se coupent au couteau.",
+            particularite = "Un client relou : pressé, il change d'avis en pleine préparation." },
         new LigneNiveau { numero = 4, nom = "Nuit agitée", difficulte = Difficulte.Moyen,
-            clients = 9, objectif = 7, commandesMax = 3, duree = 300, patience = 70, delai = 4,
-            nouveautes = "Potion de sommeil. Sort : endormir un client.",
-            particularite = "Pendant la nuit, des ingrédients disparaissent." },
-        new LigneNiveau { numero = 5, nom = "La larme d'étoile", difficulte = Difficulte.Difficile,
-            clients = 10, objectif = 8, commandesMax = 4, duree = 300, patience = 60, delai = 4,
-            nouveautes = "Le poison se débloque : belladone, champignon pourpre, digitale. Soupe du sorcier, élixir de chance.",
-            particularite = "Un client empoisonné finit toujours par revenir... il lui faut un remède." },
-        new LigneNiveau { numero = 6, nom = "Voix de grenouille", difficulte = Difficulte.Difficile,
-            clients = 10, objectif = 8, commandesMax = 4, duree = 300, patience = 60, delai = 4,
-            nouveautes = "Venin de crapaud, le poison le plus fort.",
-            particularite = "Un remède raté peut changer un client en fantôme." },
+            clients = 6, commandesMax = 4, duree = 180, patience = 130, delai = 50, groupeMin = 3, groupeMax = 4, relous = 1,
+            nouveautes = "Potion de sommeil. Les clients arrivent par trois ou quatre.",
+            particularite = "Un seul chaudron pour tout un groupe : choisis bien l'ordre des commandes." },
+        new LigneNiveau { numero = 5, nom = "La lettre du manager", difficulte = Difficulte.Difficile,
+            clients = 7, commandesMax = 4, duree = 240, patience = 135, delai = 50, groupeMin = 3, groupeMax = 4, relous = 1,
+            nouveautes = "Le poison se débloque, et le manager paie double les potions empoisonnées. Soupe du sorcier, élixir de chance, philtre d'oubli.",
+            particularite = "Le philtre d'oubli endort un client : il attend sans perdre patience." },
+        new LigneNiveau { numero = 6, nom = "Fées et fantômes", difficulte = Difficulte.Difficile,
+            clients = 8, commandesMax = 4, duree = 240, patience = 165, delai = 25, groupeMin = 3, groupeMax = 4, relous = 2,
+            nouveautes = "Des fées se cachent parmi les clients. Un client mort revient en fantôme.",
+            particularite = "Bien servie, une fée offre de la poussière de fée : l'ingrédient secret de la potion anti-fantôme." },
         new LigneNiveau { numero = 7, nom = "La boutique hantée", difficulte = Difficulte.TresDifficile,
-            clients = 12, objectif = 9, commandesMax = 4, duree = 330, patience = 50, delai = 3,
-            nouveautes = "Méga-potion anti-fantôme.",
-            particularite = "Un fantôme arrive forcément en milieu de journée." },
+            clients = 9, commandesMax = 4, duree = 240, patience = 180, delai = 30, groupeMin = 3, groupeMax = 4, relous = 2, fantome = true,
+            nouveautes = "Potion anti-fantôme : poussière de fée, herbe lunaire, eau de source pure.",
+            particularite = "Un fantôme arrive forcément en milieu de journée. Pas chassé à la fin de la journée : niveau perdu." },
         new LigneNiveau { numero = 8, nom = "Le dernier jour", difficulte = Difficulte.TresDifficile,
-            clients = 14, objectif = 11, commandesMax = 4, duree = 360, patience = 45, delai = 3,
+            clients = 10, commandesMax = 4, duree = 240, patience = 155, delai = 25, groupeMin = 3, groupeMax = 4, relous = 2,
             nouveautes = "Toutes les recettes sont en jeu.",
             particularite = "La fin dépend du nombre de clients empoisonnés." },
     };
@@ -102,6 +107,8 @@ public static class ImportNiveaux
         liste.niveaux = new List<NiveauData>();
         foreach (LigneNiveau l in niveaux) liste.niveaux.Add(CreerNiveau(l));
         liste.clients = ImportClients.TousLesClients();
+        liste.potionAntiFantome = CreerPotionAntiFantome();
+        liste.spriteFantome = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Clients/fantome.png");   // KAN-69
         EditorUtility.SetDirty(liste);
         AssetDatabase.SaveAssets();
         return liste;
@@ -120,12 +127,16 @@ public static class ImportNiveaux
         n.nouveautes = l.nouveautes;
         n.particularite = l.particularite;
         n.nombreClients = l.clients;
-        n.objectifClients = l.objectif;
+        n.objectifClients = l.objectif > 0 ? l.objectif : l.clients;   // Règles : servir tous les clients
         n.commandesMax = l.commandesMax;
         n.dureeSecondes = l.duree;
         n.patienceSecondes = l.patience;
         n.delaiEntreClients = l.delai;
         n.avecDemo = l.demo;
+        n.fantomeObligatoire = l.fantome;
+        n.tailleGroupeMin = Mathf.Max(1, l.groupeMin);
+        n.tailleGroupeMax = Mathf.Max(n.tailleGroupeMin, l.groupeMax);
+        n.nombreRelous = l.relous;
 
         // Recettes de Sarah débloquées jusqu'à ce niveau (champ « niveau de déblocage » de chaque fiche)
         n.recettes = new List<RecetteData>();
@@ -157,4 +168,44 @@ public static class ImportNiveaux
     {
         if (!AssetDatabase.IsValidFolder(parent + "/" + nom)) AssetDatabase.CreateFolder(parent, nom);
     }
+
+    // ---------- Potion anti-fantôme (KAN-58) ----------
+    // Rangée à part (Assets/Data/Speciales) pour ne pas toucher aux recettes de Sarah.
+    // Son ingrédient secret est la poussière de fée, offerte par les fées (Sarah).
+    const string CheminPotionAntiFantome = "Assets/Data/Speciales/rec_potion_anti_fantome.asset";
+    static readonly string[] ingredientsAntiFantome = { "ING15", "ING01", "ING18" };   // poussière de fée, herbe lunaire, eau de source pure
+
+    static RecetteData CreerPotionAntiFantome()
+    {
+        CreerDossier("Assets/Data", "Speciales");
+        var r = AssetDatabase.LoadAssetAtPath<RecetteData>(CheminPotionAntiFantome);
+        bool nouvelle = r == null;
+        if (nouvelle) r = ScriptableObject.CreateInstance<RecetteData>();
+        r.id = "REC_FANTOME";
+        r.nom = "Potion anti-fantôme";
+        r.categorie = CategorieRecette.Potion;
+        r.prixVente = 0;
+        r.niveauDeblocage = 6;
+        r.ingredients = new List<IngredientData>();
+        foreach (string id in ingredientsAntiFantome)
+        {
+            IngredientData i = TrouverIngredient(id);
+            if (i != null) r.ingredients.Add(i);
+        }
+        if (nouvelle) AssetDatabase.CreateAsset(r, CheminPotionAntiFantome);
+        else EditorUtility.SetDirty(r);
+        return r;
+    }
+
+    static IngredientData TrouverIngredient(string id)
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:IngredientData", new[] { DossierIngredients }))
+        {
+            var i = AssetDatabase.LoadAssetAtPath<IngredientData>(AssetDatabase.GUIDToAssetPath(guid));
+            if (i != null && i.id == id) return i;
+        }
+        Debug.LogWarning("Ingrédient " + id + " introuvable dans " + DossierIngredients);
+        return null;
+    }
+
 }

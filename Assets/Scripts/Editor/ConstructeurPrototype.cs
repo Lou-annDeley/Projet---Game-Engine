@@ -30,8 +30,42 @@ public static class ConstructeurPrototype
     static Font police;
     static Sprite[] sorciere;   // neutre, contente, surprise, malicieuse
 
+    // Depuis que Lou-Ann et Sarah travaillent dans les scènes, ce menu ne les reconstruit plus :
+    // il met seulement à jour les données (niveaux, clients, potion anti-fantôme).
+    // Les nouveautés de Syrine se créent toutes seules au lancement (comme HabillageCarte de Lou-Ann).
     [MenuItem("3Witches/Construire le prototype")]
     public static void Construire()
+    {
+        if (ScenesDejaConstruites())
+        {
+            ListeNiveaux maj = ImportNiveaux.CreerTout(out string erreurMaj);
+            EditorUtility.DisplayDialog("3Witches", maj == null ? erreurMaj :
+                "Les scènes sont déjà construites et l'équipe a travaillé dedans : elles ne sont pas touchées.\n\n" +
+                "Les données sont à jour (niveaux, clients, potion anti-fantôme).", "OK");
+            return;
+        }
+        ConstruireLesScenes();
+    }
+
+    // Secours seulement : remplace les objets Proto_... des 4 scènes (les réglages faits à la main dessus sont perdus)
+    [MenuItem("3Witches/Avancé/Reconstruire les scènes (écrase les objets Proto_)")]
+    static void Reconstruire()
+    {
+        if (!EditorUtility.DisplayDialog("3Witches",
+            "Attention : les objets Proto_... des scènes MenuCarte, Comptoir, Cuisine et Boutique vont être recréés.\n" +
+            "Tout ce qui a été réglé à la main sur ces objets sera perdu. Prévenir l'équipe avant.",
+            "Reconstruire quand même", "Annuler")) return;
+        ConstruireLesScenes();
+    }
+
+    static bool ScenesDejaConstruites()
+    {
+        string chemin = DossierScenes + "Comptoir.unity";
+        if (!System.IO.File.Exists(chemin)) return false;
+        return System.IO.File.ReadAllText(chemin).Contains("m_Name: " + NomControleur);
+    }
+
+    static void ConstruireLesScenes()
     {
         bool ok = EditorUtility.DisplayDialog("3Witches",
             "Les scènes MenuCarte, Comptoir, Cuisine et Boutique vont recevoir la boucle de jeu.\n" +

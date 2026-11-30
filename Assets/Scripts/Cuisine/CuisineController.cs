@@ -74,12 +74,128 @@ public class CuisineController : MonoBehaviour
         if (miniJeu == null) miniJeu = FindFirstObjectByType<MiniJeuCuisson>();
         if (chaudron != null) chaudron.ContenuChange += SurContenuChange;
 
+        CreerClocheArrivee();
+        PoserRaccourcis();
+        GameManager.ClientArrive += SurClientArrive;
+
         gm.SignalerArrivee(GameManager.SceneCuisine);
     }
 
     void OnDestroy()
     {
         if (chaudron != null) chaudron.ContenuChange -= SurContenuChange;
+        GameManager.ClientArrive -= SurClientArrive;
+    }
+
+    // ------------------------------------------------------------------
+    // KAN-106 : une cloche qui sonne en cuisine quand un client entre au comptoir.
+    // Créée au lancement (pas besoin de toucher à la scène), à gauche sous les rubans.
+    // ------------------------------------------------------------------
+
+    RectTransform clocheArrivee;
+    RectTransform domeCloche;
+    Text texteCloche;
+    float clocheRestante;
+    const float DureeCloche = 2.5f;
+
+    void CreerClocheArrivee()
+    {
+        Transform canvas = rubanComptoir.transform.parent;
+        Image modele = rubanComptoir.GetComponent<Image>();
+        Font police = texteService != null ? texteService.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        clocheArrivee = NouvelleImage(canvas, "Cloche_Arrivee", modele, Palette.Lavande, new Vector2(-830, 100), new Vector2(220, 64));
+        domeCloche = NouvelleImage(clocheArrivee, "Dome", modele, Palette.Laiton, new Vector2(-72, 6), new Vector2(40, 36));
+        NouvelleImage(domeCloche, "Bord", modele, Palette.Cuivre, new Vector2(0, -18), new Vector2(52, 8));
+        NouvelleImage(domeCloche, "Battant", modele, Palette.Cuivre, new Vector2(0, -26), new Vector2(10, 10));
+
+        var go = new GameObject("Texte", typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(clocheArrivee, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchoredPosition = new Vector2(24, 0);
+        rt.sizeDelta = new Vector2(150, 56);
+        texteCloche = go.GetComponent<Text>();
+        texteCloche.font = police;
+        texteCloche.fontSize = 19;
+        texteCloche.fontStyle = FontStyle.Bold;
+        texteCloche.alignment = TextAnchor.MiddleCenter;
+        texteCloche.color = Palette.Encre;
+        texteCloche.raycastTarget = false;
+        texteCloche.text = "Un client\narrive !";
+
+        clocheArrivee.gameObject.SetActive(false);
+    }
+
+    static RectTransform NouvelleImage(Transform parent, string nom, Image modele, Color couleur, Vector2 position, Vector2 taille)
+    {
+        var go = new GameObject(nom, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchoredPosition = position;
+        rt.sizeDelta = taille;
+        var image = go.GetComponent<Image>();
+        if (modele != null) { image.sprite = modele.sprite; image.type = modele.type; }
+        image.color = couleur;
+        image.raycastTarget = false;
+        return rt;
+    }
+
+    // KAN-100 : alerte en cuisine quand le client relou est sur le point de partir
+    RectTransform alerteRelou;
+    Text texteAlerte;
+    const float SeuilAlerte = 0.35f;   // reste de patience (35 %)
+
+    void SurveillerRelou()
+    {
+        CommandeClient presse = null;
+        foreach (CommandeClient c in gm.File)
+            if (c.estRelou && !c.EnTrainDePartir && c.RatioPatience < SeuilAlerte) { presse = c; break; }
+
+        if (presse == null)
+        {
+            if (alerteRelou != null) alerteRelou.gameObject.SetActive(false);
+            return;
+        }
+        if (alerteRelou == null) CreerAlerteRelou();
+        alerteRelou.gameObject.SetActive(true);
+        texteAlerte.text = "(!) " + presse.Nom + "\ns'impatiente : vite,\nil va partir !";
+        float pulsation = 0.75f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * 6f));
+        alerteRelou.GetComponent<Image>().color = Palette.AvecAlpha(Palette.Hex("#A8324A"), pulsation);
+    }
+
+    void CreerAlerteRelou()
+    {
+        Transform canvas = rubanComptoir.transform.parent;
+        Image modele = rubanComptoir.GetComponent<Image>();
+        // sous la cloche d'arrivée, à gauche
+        alerteRelou = NouvelleImage(canvas, "Alerte_Relou", modele, Palette.Hex("#A8324A"), new Vector2(-830, 6), new Vector2(230, 88));
+        var go = new GameObject("Texte", typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(alerteRelou, false);
+        var rt = (RectTransform)go.transform;
+        rt.sizeDelta = new Vector2(214, 80);
+        texteAlerte = go.GetComponent<Text>();
+        texteAlerte.font = texteService != null ? texteService.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        texteAlerte.fontSize = 16;
+        texteAlerte.fontStyle = FontStyle.Bold;
+        texteAlerte.alignment = TextAnchor.MiddleCenter;
+        texteAlerte.color = Palette.Bougie;
+        texteAlerte.raycastTarget = false;
+    }
+
+    void SurClientArrive(CommandeClient c)
+    {
+        if (clocheArrivee == null) return;
+        clocheRestante = DureeCloche;
+        texteCloche.text = c.estRelou ? "Un client\npressé !" : "Un client\narrive !";
+        clocheArrivee.gameObject.SetActive(true);
+    }
+
+    void AnimerCloche()
+    {
+        if (clocheArrivee == null || clocheRestante <= 0f) return;
+        clocheRestante -= Time.deltaTime;
+        domeCloche.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(Time.time * 18f) * 18f * Mathf.Clamp01(clocheRestante));
+        if (clocheRestante <= 0f) clocheArrivee.gameObject.SetActive(false);
     }
 
     void SurContenuChange()
@@ -108,9 +224,11 @@ public class CuisineController : MonoBehaviour
         RelierAuChaudron();
         RelierAuGrimoire();
         LireClavier();
+        AnimerCloche();
+        SurveillerRelou();
 
         foreach (TicketUI t in tickets) t.Afficher(gm);
-        MettreAJourParchemin();
+        // (le parchemin affiche maintenant les raccourcis, voir PoserRaccourcis)
         MettreAJourPreparation();
         MettreAJourService();
 
@@ -183,36 +301,66 @@ public class CuisineController : MonoBehaviour
         if (clavier.backspaceKey.wasPressedThisFrame) Vider();
     }
 
-    // ---------- Parchemin : la commande choisie, cochée au fur et à mesure ----------
+    // ---------- Parchemin en bas à droite : les raccourcis clavier ----------
+    // Avant, il montrait la recette de la commande choisie ; elle est maintenant dans le grimoire (G)
+    // et sur les mini-tickets. Les textes suivent l'inclinaison de la feuille du décor.
 
-    void MettreAJourParchemin()
+    const float InclinaisonFeuille = -14f;
+
+    void PoserRaccourcis()
     {
-        CommandeClient c = gm.Selection;
-        if (c == null)
+        Transform feuille = titreCommande != null ? titreCommande.transform.parent : null;
+        if (feuille == null || feuille.Find("Raccourcis") != null) return;
+        foreach (Transform enfant in feuille) enfant.gameObject.SetActive(false);   // l'ancien résumé de recette
+        Transform aide = feuille.parent != null ? feuille.parent.Find("Touches") : null;   // l'ancienne ligne d'aide : en double
+        if (aide != null) aide.gameObject.SetActive(false);
+        feuille.localEulerAngles = new Vector3(0f, 0f, InclinaisonFeuille);
+
+        Font titre = Resources.Load<Font>("Polices/Cinzel-Bold");
+        Font ecriture = Resources.Load<Font>("Polices/IMFellEnglish-Regular");
+        Font italique = Resources.Load<Font>("Polices/IMFellEnglish-Italic");
+        Font secours = titreCommande.font;
+
+        var bloc = new GameObject("Raccourcis", typeof(RectTransform));
+        var rtBloc = (RectTransform)bloc.transform;
+        rtBloc.SetParent(feuille, false);
+        rtBloc.anchoredPosition = new Vector2(-6f, 0f);
+        rtBloc.sizeDelta = new Vector2(230f, 330f);
+
+        Ligne(rtBloc, "RACCOURCIS", titre ?? secours, 21, Palette.MagentaPotion, TextAnchor.MiddleCenter, new Vector2(0, 128), new Vector2(220, 30));
+        string[,] lignes =
         {
-            titreCommande.text = "AUCUNE COMMANDE";
-            nomRecette.text = "";
-            listeIngredients.text = "Choisis un ticket\nen haut pour voir\nla recette ici.";
-            return;
-        }
-
-        titreCommande.text = "COMMANDE N°" + c.numero + "\n" + c.Metier.ToUpper();
-        nomRecette.text = c.NomCommande;
-
-        var dejaComptes = new Dictionary<IngredientData, int>();
-        var sb = new StringBuilder();
-        foreach (IngredientData ingredient in c.IngredientsCommande)
+            { "ESPACE", "préparer" }, { "RETOUR", "vider" }, { "G", "grimoire" },
+            { "TAB", "comptoir" }, { "B", "boutique" },
+        };
+        for (int i = 0; i < lignes.GetLength(0); i++)
         {
-            dejaComptes.TryGetValue(ingredient, out int n);
-            dejaComptes[ingredient] = n + 1;
-            bool coche = gm.DansLeChaudron(ingredient) > n;
-
-            if (coche) sb.Append("<color=#704941>√ ").Append(ingredient.nom).Append("</color>\n");
-            else if (gm.StockDe(ingredient) <= 0) sb.Append("□ ").Append(ingredient.nom).Append(" <color=#A8324A>(épuisé)</color>\n");
-            else sb.Append("□ ").Append(ingredient.nom).Append("\n");
+            float y = 80 - i * 36;
+            Ligne(rtBloc, lignes[i, 0], titre ?? secours, 16, Palette.Encre, TextAnchor.MiddleRight, new Vector2(-60, y), new Vector2(110, 30));
+            Ligne(rtBloc, lignes[i, 1], ecriture ?? secours, 20, Palette.Encre, TextAnchor.MiddleLeft, new Vector2(58, y), new Vector2(110, 30));
         }
-        if (c.EnTrainDePartir) sb.Append("<color=#693287>Commande terminée</color>");
-        listeIngredients.text = sb.ToString();
+        Ligne(rtBloc, "Glisse les ingrédients\ndans le chaudron.", italique ?? secours, 18, Palette.Encre, TextAnchor.MiddleCenter,
+            new Vector2(0, -118), new Vector2(220, 50));
+    }
+
+    static void Ligne(Transform parent, string texte, Font police, int taille, Color couleur, TextAnchor alignement,
+        Vector2 position, Vector2 dimensions)
+    {
+        // PoliceDejaPosee : l'habillage des polices de Lou-Ann ne repasse pas dessus
+        var go = new GameObject("Texte", typeof(RectTransform), typeof(Text), typeof(PoliceDejaPosee));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = dimensions;
+        var t = go.GetComponent<Text>();
+        t.font = police;
+        t.fontSize = taille;
+        t.color = couleur;
+        t.alignment = alignement;
+        t.text = texte;
+        t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
     }
 
     void MettreAJourPreparation()

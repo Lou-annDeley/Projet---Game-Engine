@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42c0048d399a8d04db9fb68e25cb162a, type: 3}
+  m_Name: client_sorciere_sombre
+  m_EditorClassIdentifier: Assembly-CSharp::ClientData
+  id: CLI12
+  nom: Morgane
+  metier: "la sorci\xE8re des marais"
+  spriteCalme: {fileID: 21300000, guid: 3fb045f883b94f140b740e8e562e6521, type: 3}
+  spriteEnerve: {fileID: 0}
+  spriteFurieux: {fileID: 0}
+  couleurProvisoire: {r: 0.3529412, g: 0.23921569, b: 0.41960785, a: 1}
+  repliquesCommande:
+  - "Tiens, une coll\xE8gue. Voyons si tu sais faire {recette}."
+  - Je pourrais te jeter un sort... ou te commander {recette}.
+  repliqueRetour: Encore moi. Ta boutique m'intrigue.
+  repliqueContent: Hmm. Tu as du talent, je le reconnais.
+  repliqueMecontent: "Path\xE9tique. M\xEAme mon crapaud ferait mieux."
+  repliqueEmpoisonne: "Bien jou\xE9... je n'ai rien senti venir."
+  repliqueImpatient: Je n'attends personne, moi.
+  facteurPatience: 0.9
+  commandesPossibles: []
+  estFeeCachee: 0
+  niveauApparition: 5

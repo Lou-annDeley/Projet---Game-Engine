@@ -13,16 +13,21 @@ MonoBehaviour:
   m_Name: niveau_03
   m_EditorClassIdentifier: Assembly-CSharp::NiveauData
   numero: 3
-  nom: Le rayon interdit
+  nom: Le client relou
   difficulte: 1
-  nouveautes: "Potion de soin. Trois commandes \xE0 la fois."
-  particularite: "Le rayon interdit est l\xE0... mais il reste ferm\xE9 pour l'instant."
-  nombreClients: 8
-  objectifClients: 6
+  nouveautes: "Potion de soin. Les clients arrivent par deux. Certains ingr\xE9dients
+    se coupent au couteau."
+  particularite: "Un client relou : press\xE9, il change d'avis en pleine pr\xE9paration."
+  nombreClients: 5
+  objectifClients: 5
   commandesMax: 3
-  dureeSecondes: 270
-  patienceSecondes: 75
-  delaiEntreClients: 5
+  tailleGroupeMin: 2
+  tailleGroupeMax: 2
+  nombreRelous: 1
+  fantomeObligatoire: 0
+  dureeSecondes: 180
+  patienceSecondes: 110
+  delaiEntreClients: 50
   recettes:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}
   - {fileID: 11400000, guid: 0dc96a6b030050c46b910da5279e1c0b, type: 2}

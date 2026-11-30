@@ -13,20 +13,20 @@ MonoBehaviour:
   m_Name: client_chevalier
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI06
-  nom: Sire Aubert
-  metier: le chevalier
+  nom: Aubert
+  metier: l'archer elfe
   spriteCalme: {fileID: 21300000, guid: 191255161bea69c43a9323b8f71deaf4, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.2901961, g: 0.37254903, b: 0.5254902, a: 1}
   repliquesCommande:
-  - "Sorci\xE8re ! Ma qu\xEAte exige {recette} !"
-  - Un chevalier ne recule devant rien. Sauf la faim. {recette}, je vous prie.
-  repliqueRetour: "Mes aventures me ram\xE8nent \xE0 votre comptoir."
-  repliqueContent: Par ma lance, quel breuvage !
-  repliqueMecontent: C'est une trahison !
-  repliqueEmpoisonne: Je me sens... moins vaillant.
-  repliqueImpatient: L'honneur m'appelle ailleurs !
+  - "Sorci\xE8re ! Ma prochaine chasse exige {recette} !"
+  - "Trois jours dans la for\xEAt... {recette}, je te prie."
+  repliqueRetour: "La for\xEAt me ram\xE8ne \xE0 ton comptoir."
+  repliqueContent: "Droit au but, comme mes fl\xE8ches !"
+  repliqueMecontent: "Rat\xE9. Comme un mauvais tir."
+  repliqueEmpoisonne: Je vois... deux cibles au lieu d'une.
+  repliqueImpatient: Le gibier n'attend pas, moi non plus !
   facteurPatience: 1
   commandesPossibles: []
   estFeeCachee: 0

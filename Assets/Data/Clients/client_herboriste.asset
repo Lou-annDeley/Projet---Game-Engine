@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: client_herboriste
   m_EditorClassIdentifier: Assembly-CSharp::ClientData
   id: CLI04
-  nom: Dame Ombeline
-  metier: l'herboriste
+  nom: Ombeline
+  metier: la cueilleuse de champignons
   spriteCalme: {fileID: 21300000, guid: 3f74b67e39822d74cb15949df5558b6b, type: 3}
   spriteEnerve: {fileID: 0}
   spriteFurieux: {fileID: 0}
   couleurProvisoire: {r: 0.60784316, g: 0.49019608, b: 0.627451, a: 1}
   repliquesCommande:
   - "Je pourrais la faire moi-m\xEAme, mais bon... {recette}."
-  - "On m'a dit que vous saviez faire {recette}. Montrez-moi \xE7a."
-  repliqueRetour: "Je reviens v\xE9rifier si votre talent \xE9tait un hasard."
+  - "On m'a dit que tu savais faire {recette}. Montre-moi \xE7a."
+  repliqueRetour: "Je reviens v\xE9rifier si ton talent \xE9tait un hasard."
   repliqueContent: Hmpf. Pas mal. Pas mal du tout.
-  repliqueMecontent: "M\xEAme mon chat ferait mieux."
+  repliqueMecontent: "M\xEAme mes champignons feraient mieux."
   repliqueEmpoisonne: "Int\xE9ressant... ce n'\xE9tait pas dans la recette."
   repliqueImpatient: Je n'ai pas toute la nuit, moi.
   facteurPatience: 1

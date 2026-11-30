@@ -15,14 +15,19 @@ MonoBehaviour:
   numero: 4
   nom: "Nuit agit\xE9e"
   difficulte: 1
-  nouveautes: 'Potion de sommeil. Sort : endormir un client.'
-  particularite: "Pendant la nuit, des ingr\xE9dients disparaissent."
-  nombreClients: 9
-  objectifClients: 7
-  commandesMax: 3
-  dureeSecondes: 300
-  patienceSecondes: 70
-  delaiEntreClients: 4
+  nouveautes: Potion de sommeil. Les clients arrivent par trois ou quatre.
+  particularite: 'Un seul chaudron pour tout un groupe : choisis bien l''ordre des
+    commandes.'
+  nombreClients: 6
+  objectifClients: 6
+  commandesMax: 4
+  tailleGroupeMin: 3
+  tailleGroupeMax: 4
+  nombreRelous: 1
+  fantomeObligatoire: 0
+  dureeSecondes: 180
+  patienceSecondes: 130
+  delaiEntreClients: 50
   recettes:
   - {fileID: 11400000, guid: d645dcfeff5826344995f2a009e8770f, type: 2}
   - {fileID: 11400000, guid: 0dc96a6b030050c46b910da5279e1c0b, type: 2}
