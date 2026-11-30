@@ -3,12 +3,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Règles.txt : « Slide les soupes du comptoir vers le client ».
-// On attrape le bol (ou la fiole) posé sur le comptoir et on le lâche sur le client : il est servi,
-// comme avec la cloche ou la touche Espace. Lâché ailleurs, il revient doucement à sa place.
-// Ajouté tout seul par ComptoirController au lancement : rien à changer dans la scène.
+// On attrape un plat (bol ou fiole) posé sur le comptoir et on le lâche sur le client : il est servi.
+// Lâché ailleurs, il revient doucement à sa place. Il peut y avoir 2 ou 3 plats côte à côte :
+// « index » dit lequel on sert. Ajouté tout seul par ComptoirController : rien à changer dans la scène.
 public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public ComptoirController comptoir;
+    public int index;   // n° de la préparation prête (0 = la première)
 
     RectTransform rt;
     Vector2 depart;
@@ -16,8 +17,11 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     const float VitesseRetour = 12f;
     const float Grossissement = 1.1f;
 
-    void Awake()
+    void Awake() { Preparer(); }
+
+    void Preparer()
     {
+        if (rt != null) return;
         rt = (RectTransform)transform;
         depart = rt.anchoredPosition;
         // Le bol et la fiole doivent pouvoir être attrapés à la souris
@@ -37,6 +41,7 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     void Update()
     {
+        Preparer();
         if (glisse) return;
         rt.anchoredPosition = Vector2.Lerp(rt.anchoredPosition, depart, Time.deltaTime * VitesseRetour);
     }
@@ -44,7 +49,7 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnBeginDrag(PointerEventData e)
     {
         GameManager gm = GameManager.Instance;
-        glisse = gm != null && gm.PotionPrete != null;
+        glisse = gm != null && index < gm.PotionsPretes.Count;
         if (!glisse) return;
         rt.SetAsLastSibling();
         rt.localScale = Vector3.one * Grossissement;
@@ -67,6 +72,6 @@ public class GlisserPotion : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (gm == null || comptoir == null) return;
         if (!comptoir.EstSurLeClient(e.position)) return;    // lâché à côté : retour au comptoir
 
-        gm.Servir();   // même effet que la cloche (rien si aucun client n'est choisi)
+        gm.Servir(index);   // rien si aucun client n'est choisi
     }
 }

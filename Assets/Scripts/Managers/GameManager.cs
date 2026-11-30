@@ -73,7 +73,13 @@ public class GameManager : MonoBehaviour
 
     // Copie du contenu du chaudron de Sarah : il reste quand on change de scène
     public List<IngredientData> ContenuChaudron { get; } = new List<IngredientData>();
-    public Potion PotionPrete { get; private set; }
+    // Préparations prêtes, posées sur le côté en cuisine puis sur le comptoir :
+    // on peut en faire 2 d'avance aux niveaux 1-4, 3 ensuite (NiveauData.preparationsDAvance)
+    readonly List<Potion> potionsPretes = new List<Potion>();
+    public IReadOnlyList<Potion> PotionsPretes => potionsPretes;
+    public Potion PotionPrete => potionsPretes.Count > 0 ? potionsPretes[0] : null;
+    public int PlacesPreparations => Niveau != null ? Mathf.Clamp(Niveau.preparationsDAvance, 1, 3) : 1;
+    public bool PlanDeTravailPlein => potionsPretes.Count >= PlacesPreparations;
     public float PreparationRestante { get; private set; }
     public int PreparationsFinies { get; private set; }   // la cuisine s'en sert pour vider le chaudron
     List<IngredientData> enPreparation;
@@ -161,7 +167,7 @@ public class GameManager : MonoBehaviour
         File.Clear();
         Selection = null;
         ContenuChaudron.Clear();
-        PotionPrete = null;
+        potionsPretes.Clear();
         PreparationRestante = 0f;
         enPreparation = null;
         ClientsArrives = ClientsServis = ClientsPartis = EmpoisonnesDuNiveau = 0;
@@ -580,7 +586,7 @@ public class GameManager : MonoBehaviour
         if (c == null || !c.estRelou || c.aChangeDAvis || c.EnTrainDePartir) return;
         if (c.changeDAvis != MomentChangement.PendantLaPreparation) return;
 
-        bool onPrepare = ContenuChaudron.Count >= 2 || EnPreparation || PotionPrete != null;
+        bool onPrepare = ContenuChaudron.Count >= 2 || EnPreparation || potionsPretes.Count > 0;
         if (!onPrepare) return;
         if (c.avantChangement < 0f) c.avantChangement = Random.Range(1.5f, 4f);
         c.avantChangement -= dt;
@@ -661,13 +667,16 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
-    public bool PeutPreparer => !EnPreparation && ContenuChaudron.Count > 0 && PotionPrete == null;
+    public bool PeutPreparer => !EnPreparation && ContenuChaudron.Count > 0 && !PlanDeTravailPlein;
 
     public void LancerPreparation()
     {
         if (!PeutPreparer)
         {
-            if (PotionPrete != null) Message = "Une préparation attend déjà : va d'abord la servir.";
+            if (PlanDeTravailPlein)
+                Message = PlacesPreparations > 1
+                    ? "Déjà " + PlacesPreparations + " préparations prêtes : va d'abord les servir."
+                    : "Une préparation attend déjà : va d'abord la servir.";
             return;
         }
         enPreparation = new List<IngredientData>(ContenuChaudron);
@@ -678,25 +687,28 @@ public class GameManager : MonoBehaviour
     void FinirPreparation()
     {
         PreparationRestante = 0f;
-        PotionPrete = Evaluer(enPreparation);
+        Potion potion = Evaluer(enPreparation);
+        potionsPretes.Add(potion);
         PreparationsFinies++;
         ContenuChaudron.Clear();   // la cuisine vide le chaudron de Sarah en voyant ça
 
-        if (PotionPrete.recette == null && PotionPrete.remede == null) Message = "Oups, c'est raté... Jette-la et recommence.";
-        else if (PotionPrete.empoisonnee) Message = PotionPrete.Nom + " est prête... avec une touche de poison.";
-        else Message = PotionPrete.Nom + " est prête ! Retourne au comptoir pour servir.";
+        if (potion.recette == null && potion.remede == null) Message = "Oups, c'est raté... Jette-la et recommence.";
+        else if (potion.empoisonnee) Message = potion.Nom + " est prête... avec une touche de poison.";
+        else if (!PlanDeTravailPlein) Message = potion.Nom + " est prête ! Tu peux en préparer une autre, ou aller servir.";
+        else Message = potion.Nom + " est prête ! Retourne au comptoir pour servir.";
 
         if (EtapeActuelle >= EtapeDemo.Grimoire && EtapeActuelle <= EtapeDemo.Preparer)
         {
-            bool bonne = PotionPrete.recette != null && !PotionPrete.empoisonnee;
+            bool bonne = potion.recette != null && !potion.empoisonnee;
             EtapeActuelle = bonne ? EtapeDemo.RetourComptoir : EtapeDemo.Ingredients;
         }
     }
 
-    public void JeterPreparation()
+    // Jette une préparation prête (par défaut la première)
+    public void JeterPreparation(int index = 0)
     {
-        if (PotionPrete == null) return;
-        PotionPrete = null;
+        if (index < 0 || index >= potionsPretes.Count) return;
+        potionsPretes.RemoveAt(index);
         Message = "Préparation jetée.";
         if (EtapeActuelle == EtapeDemo.RetourComptoir || EtapeActuelle == EtapeDemo.Servir)
             EtapeActuelle = EtapeDemo.Ingredients;
@@ -757,13 +769,14 @@ public class GameManager : MonoBehaviour
     // Service, réactions et paiement (KAN-40)
     // ================================================================
 
-    public bool PeutServir => PotionPrete != null && Selection != null && !Selection.EnTrainDePartir;
+    public bool PeutServir => potionsPretes.Count > 0 && Selection != null && !Selection.EnTrainDePartir;
 
-    public void Servir()
+    // Sert au client choisi la préparation n° index (le plat glissé sur lui)
+    public void Servir(int index = 0)
     {
-        if (!PeutServir) return;
+        if (!PeutServir || index < 0 || index >= potionsPretes.Count) return;
         CommandeClient c = Selection;
-        Potion potion = PotionPrete;
+        Potion potion = potionsPretes[index];
 
         // KAN-100 : au moment d'être servi, le relou peut changer d'avis... juste pour nous embêter.
         // Il refuse le plat : on le garde, il faudra le jeter en cuisine et refaire la bonne recette.
@@ -772,7 +785,7 @@ public class GameManager : MonoBehaviour
             ChangerDAvis(c, "Ah non, en fait... je veux plutôt "))
             return;
 
-        PotionPrete = null;
+        potionsPretes.RemoveAt(index);
 
         // KAN-51/52 (Sarah) : le philtre endort le client au lieu de le servir ; il garde sa commande
         if (potion.philtreOubli)
@@ -1006,7 +1019,7 @@ public class GameManager : MonoBehaviour
         File.Clear();
         Selection = null;
         ContenuChaudron.Clear();
-        PotionPrete = null;
+        potionsPretes.Clear();
         PreparationRestante = 0f;
         EtapeActuelle = EtapeDemo.Terminee;
         if (HUD.Instance != null)
@@ -1074,8 +1087,10 @@ public class GameManager : MonoBehaviour
     public void TestPreparationParfaite()
     {
         if (Selection == null) return;
-        PotionPrete = Evaluer(new List<IngredientData>(Selection.IngredientsCommande));
-        Debug.Log("[Test] Préparation parfaite pour " + Selection.Nom + " : " + PotionPrete.Nom);
+        if (PlanDeTravailPlein) potionsPretes.RemoveAt(potionsPretes.Count - 1);
+        Potion potion = Evaluer(new List<IngredientData>(Selection.IngredientsCommande));
+        potionsPretes.Add(potion);
+        Debug.Log("[Test] Préparation parfaite pour " + Selection.Nom + " : " + potion.Nom);
     }
 
     public void TestFantome()
