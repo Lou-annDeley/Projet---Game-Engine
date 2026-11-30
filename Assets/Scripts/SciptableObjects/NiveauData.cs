@@ -19,6 +19,8 @@ public class NiveauData : ScriptableObject
     public int objectifClients = 3;
     [Tooltip("Commandes en même temps (4 au maximum)")]
     [Range(1, 4)] public int commandesMax = 1;
+    [Tooltip("Préparations qu'on peut garder prêtes en cuisine avant d'aller servir (2 aux niveaux 1-4, 3 ensuite)")]
+    [Range(1, 3)] public int preparationsDAvance = 2;
 
     [Header("Arrivées (KAN-38) et clients relous (KAN-100)")]
     [Tooltip("Les clients arrivent par groupes de min à max (Règles : par 2 au niveau 3, par 3-4 ensuite)")]

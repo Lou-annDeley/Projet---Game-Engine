@@ -129,6 +129,7 @@ public static class ImportNiveaux
         n.nombreClients = l.clients;
         n.objectifClients = l.objectif > 0 ? l.objectif : l.clients;   // Règles : servir tous les clients
         n.commandesMax = l.commandesMax;
+        n.preparationsDAvance = l.numero <= 4 ? 2 : 3;   // 2 préparations d'avance aux niveaux 1-4, 3 ensuite
         n.dureeSecondes = l.duree;
         n.patienceSecondes = l.patience;
         n.delaiEntreClients = l.delai;

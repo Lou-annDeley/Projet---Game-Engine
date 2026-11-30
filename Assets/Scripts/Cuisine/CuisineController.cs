@@ -54,6 +54,10 @@ public class CuisineController : MonoBehaviour
     bool chaudronRestaure;
     int preparationsVues;
     GameObject livreGrimoire;
+    PlatsPrets plats;   // les préparations finies attendent sur le côté (2 ou 3)
+    const float EcartPlats = -240f;   // vers la gauche
+    readonly HashSet<int> boutonsJeterRelies = new HashSet<int> { 0 };
+    Text texteCompteur;
 
     void Start()
     {
@@ -67,7 +71,9 @@ public class CuisineController : MonoBehaviour
         rubanBoutique.onClick.AddListener(() => gm.AllerA(GameManager.SceneBoutique));
         boutonPreparer.onClick.AddListener(Preparer);
         boutonVider.onClick.AddListener(Vider);
-        boutonJeter.onClick.AddListener(() => gm.JeterPreparation());
+        boutonJeter.onClick.AddListener(() => gm.JeterPreparation(0));
+        plats = new PlatsPrets(bol, liquideBol, fiole, liquideFiole, texteService, boutonJeter, new Vector2(EcartPlats, 0f));
+        CreerCompteur();
 
         if (chaudron == null) chaudron = FindFirstObjectByType<Chaudron>();
         if (grimoire == null) grimoire = FindFirstObjectByType<Grimoire>();
@@ -377,19 +383,43 @@ public class CuisineController : MonoBehaviour
 
     void MettreAJourService()
     {
-        Potion potion = gm.PotionPrete;
-        bol.SetActive(potion != null && potion.DansUnBol);
-        fiole.SetActive(potion != null && !potion.DansUnBol);
-        boutonJeter.gameObject.SetActive(potion != null);
+        plats.Afficher(gm.PotionsPretes, true);
+        if (gm.PotionsPretes.Count == 0) texteService.text = gm.EnPreparation ? "Ça bout..." : "";
 
-        if (potion == null)
+        // Chaque plat a son bouton « Jeter »
+        for (int i = 1; i < plats.Nombre; i++)
         {
-            texteService.text = gm.EnPreparation ? "Ça bout..." : "";
-            return;
+            if (boutonsJeterRelies.Contains(i)) continue;
+            Button b = plats.Obtenir(i).jeter;
+            if (b == null) continue;
+            int index = i;
+            b.onClick.AddListener(() => gm.JeterPreparation(index));
+            boutonsJeterRelies.Add(i);
         }
-        Color couleur = Textes.CouleurPreparation(potion);
-        liquideBol.color = couleur;
-        liquideFiole.color = Palette.AvecAlpha(couleur, 0.6f);   // le verre reste visible
-        texteService.text = potion.empoisonnee ? potion.Nom + " (empoisonnée)" : potion.Nom;
+
+        if (texteCompteur != null)
+        {
+            int pretes = gm.PotionsPretes.Count;
+            texteCompteur.text = "Prêtes : " + pretes + " / " + gm.PlacesPreparations;
+            texteCompteur.color = gm.PlanDeTravailPlein ? Palette.Hex("#E8A0B8") : Palette.AvecAlpha(Palette.Parchemin, 0.9f);
+        }
+    }
+
+    // « Prêtes : 1 / 2 » au-dessus des plats : combien de préparations on peut encore garder d'avance
+    void CreerCompteur()
+    {
+        if (texteService == null) return;
+        var go = new GameObject("Compteur_Preparations", typeof(RectTransform), typeof(Text));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(texteService.transform.parent, false);
+        Vector2 basPlat = ((RectTransform)bol.transform).anchoredPosition;
+        rt.anchoredPosition = new Vector2(basPlat.x + EcartPlats, basPlat.y + 130f);
+        rt.sizeDelta = new Vector2(320f, 30f);
+        texteCompteur = go.GetComponent<Text>();
+        texteCompteur.font = texteService.font;
+        texteCompteur.fontSize = 20;
+        texteCompteur.fontStyle = FontStyle.Bold;
+        texteCompteur.alignment = TextAnchor.MiddleCenter;
+        texteCompteur.raycastTarget = false;
     }
 }

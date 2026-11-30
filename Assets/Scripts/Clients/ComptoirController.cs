@@ -51,6 +51,8 @@ public class ComptoirController : MonoBehaviour
     float hauteurClient = float.NaN;
 
     GameManager gm;
+    PlatsPrets plats;   // 2 ou 3 plats côte à côte sur le comptoir
+    const float EcartPlats = 250f;
     CommandeClient clientAffiche;
     int compteurGainsVu;
     float tempsGain;
@@ -76,9 +78,6 @@ public class ComptoirController : MonoBehaviour
 
         rubanCuisine.onClick.AddListener(() => gm.AllerA(GameManager.SceneCuisine));
         rubanBoutique.onClick.AddListener(() => gm.AllerA(GameManager.SceneBoutique));
-        // On sert en glissant le plat jusqu'au client : la cloche ne sert plus qu'à le rappeler
-        cloche.onClick.AddListener(() => gm.Indiquer("Glisse le plat du comptoir jusqu'au client pour le servir."));
-
         // Ligne d'aide en bas : on ne sert plus avec Espace
         Text aide = cloche.transform.parent != null ? cloche.transform.parent.Find("Touches")?.GetComponent<Text>() : null;
         if (aide != null) aide.text = "Tab cuisine  ·  B boutique  ·  1-4 tickets  ·  glisse le plat jusqu'au client";
@@ -88,10 +87,22 @@ public class ComptoirController : MonoBehaviour
         if (demo != null && demo.cibles != null && demo.cibles.Length > (int)EtapeDemo.Servir && bol != null)
             demo.cibles[(int)EtapeDemo.Servir] = (RectTransform)bol.transform;
 
-        // On sert en glissant le bol ou la fiole jusqu'au client (Règles.txt)
-        foreach (GameObject potion in new[] { bol, fiole })
-            if (potion != null && potion.GetComponent<GlisserPotion>() == null)
-                potion.AddComponent<GlisserPotion>().comptoir = this;
+        CacherCloche();
+
+        // Les préparations prêtes, côte à côte ; on sert en glissant un plat jusqu'au client (Règles.txt)
+        plats = new PlatsPrets(bol, contenuBol, fiole, contenuFiole, texteService, null, new Vector2(EcartPlats, 0f));
+        for (int i = 0; i < 3; i++)
+        {
+            PlatsPrets.Place place = plats.Obtenir(i);
+            foreach (GameObject plat in new[] { place.bol, place.fiole })
+            {
+                if (plat == null) continue;
+                GlisserPotion glisser = plat.GetComponent<GlisserPotion>();
+                if (glisser == null) glisser = plat.AddComponent<GlisserPotion>();
+                glisser.comptoir = this;
+                glisser.index = i;
+            }
+        }
 
         // En revenant de la cuisine, le client est déjà là : pas d'entrée animée
         clientAffiche = gm.Selection;
@@ -239,36 +250,22 @@ public class ComptoirController : MonoBehaviour
 
     void MettreAJourService()
     {
-        Potion potion = gm.PotionPrete;
-        bol.SetActive(potion != null && potion.DansUnBol);
-        fiole.SetActive(potion != null && !potion.DansUnBol);
-
-        if (potion != null)
-        {
-            Color couleur = Textes.CouleurPreparation(potion);
-            contenuBol.color = couleur;
-            contenuFiole.color = Palette.AvecAlpha(couleur, 0.6f);   // le verre reste visible
-            texteService.text = potion.Nom;
-        }
-        else
-        {
-            texteService.text = "";
-        }
-
-        cloche.interactable = true;
-        texteCloche.text = gm.PeutServir ? "Glisse le plat !" : "";
-        CacherToucheEspace();
+        plats.Afficher(gm.PotionsPretes, false);
+        if (gm.PotionsPretes.Count == 0) texteService.text = "";
     }
 
-    // L'habillage de Lou-Ann pose une étiquette « Espace » sur la cloche : on ne sert plus avec Espace
-    bool toucheEspaceCachee;
-    void CacherToucheEspace()
+    // On sert en glissant le plat : la cloche du comptoir (dôme, socle, bouton, texte) disparaît
+    void CacherCloche()
     {
-        if (toucheEspaceCachee) return;
-        Transform etiquette = cloche.transform.Find("Touche_Espace");
-        if (etiquette == null) return;
-        etiquette.gameObject.SetActive(false);
-        toucheEspaceCachee = true;
+        if (cloche == null) return;
+        Transform parent = cloche.transform.parent;
+        foreach (string nom in new[] { "Cloche_Socle", "Cloche_Bouton" })
+        {
+            Transform t = parent != null ? parent.Find(nom) : null;
+            if (t != null) t.gameObject.SetActive(false);
+        }
+        cloche.gameObject.SetActive(false);
+        if (texteCloche != null) texteCloche.gameObject.SetActive(false);
     }
 
     // « +12 » qui s'envole du pot à pièces
