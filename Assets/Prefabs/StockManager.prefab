@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 615841417668633704}
   - component: {fileID: 7954819180449719477}
   - component: {fileID: 4467277050246417648}
+  - component: {fileID: 7222741059935497311}
   m_Layer: 0
   m_Name: StockManager
   m_TagString: Untagged
@@ -165,3 +166,19 @@ MonoBehaviour:
   melangeReussi: {fileID: 8300000, guid: 54eed967759bbcc46bb7fdc72f99ed35, type: 3}
   melangeRate: {fileID: 8300000, guid: d22b23553db11c34fbc26122aae05c82, type: 3}
   volumeEffets: 0.8
+--- !u!114 &7222741059935497311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4696576956570033179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 085a55642112e664f8bdc98ff34fa656, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Endormissement
+  philtre: {fileID: 11400000, guid: 3a3adbb873fb08744ba8cbb9028ca3bb, type: 2}
+  dureeSommeil: 25
+  repliqueEndormi: "Oh... merci, c'est d\xE9licieux... *b\xE2ille* ... Zzz..."
+  repliqueReveil: Hein ? Je me suis assoupi ? ... Bon, ma commande arrive ?

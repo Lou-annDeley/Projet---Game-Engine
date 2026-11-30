@@ -9,6 +9,7 @@ public class Potion
     public RemedeData remede;        // remède reconnu
     public bool empoisonnee;
     public IngredientData poison;    // l'ingrédient toxique utilisé
+    public bool philtreOubli;        // KAN-51/52 (Sarah) : philtre qui endort le client
     public List<IngredientData> contenu = new List<IngredientData>();
 
     public string Nom => remede != null ? remede.nom : recette != null ? recette.nom : "Préparation ratée";
@@ -144,6 +145,7 @@ public class GameManager : MonoBehaviour
         Message = "";
         NiveauPerdu = false;
         FeesManager.NouveauNiveau();   // KAN-60 (Sarah)
+        Endormissement.NouveauNiveau();   // KAN-51 (Sarah)
 
         // L'étagère, le poison et le HUD de l'équipe suivent le numéro du niveau
         Progression.ChangerNiveau(niveau.numero);
@@ -280,6 +282,7 @@ public class GameManager : MonoBehaviour
         foreach (CommandeClient c in File)
         {
             if (c.EnTrainDePartir) continue;
+            if (Endormissement.Dort(c)) continue;   // KAN-51 (Sarah) : il dort, sa patience ne baisse pas
             c.patienceRestante -= dt;
             if (c.patienceRestante <= 0f) PartirFache(c);
         }
@@ -518,6 +521,14 @@ public class GameManager : MonoBehaviour
     {
         var potion = new Potion { contenu = new List<IngredientData>(contenu) };
 
+        // KAN-51/52 (Sarah) : philtre d'oubli, fait uniquement d'ingrédients verts
+        if (Endormissement.EstLePhiltre(contenu))
+        {
+            potion.recette = Endormissement.Philtre;
+            potion.philtreOubli = true;
+            return potion;
+        }
+
         foreach (var remede in Remedes)
             if (remede != null && remede.EstBienPrepare(contenu)) { potion.remede = remede; return potion; }
 
@@ -560,6 +571,15 @@ public class GameManager : MonoBehaviour
         CommandeClient c = Selection;
         Potion potion = PotionPrete;
         PotionPrete = null;
+
+        // KAN-51/52 (Sarah) : le philtre endort le client au lieu de le servir ; il garde sa commande
+        if (potion.philtreOubli)
+        {
+            Endormissement.Endormir(c);
+            Message = c.Nom + " boit le philtre et s'endort... Vite, prépare sa commande !";
+            return;
+        }
+
         c.tempsAvantDepart = DureeReaction;
 
         if (c.EstUnRemede) ServirRemede(c, potion);

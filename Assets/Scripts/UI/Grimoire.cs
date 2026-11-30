@@ -22,7 +22,7 @@ public class Grimoire : MonoBehaviour
     [Tooltip("Décalage depuis ce coin, en pixels sur un écran 1920×1080. Ex : (-40, -40) = un peu à l'intérieur du coin haut droite. Baisse le Y (ex. -140) si le ruban cache le HUD.")]
     public Vector2 decalageRuban = new Vector2(-40, -40);
 
-    enum Onglet { Soupes, Potions, Remedes }
+    enum Onglet { Soupes, Potions, Remedes, Poisons }
 
     // Palette de la DA
     static readonly Color Parchemin = Hex("#EBD6AB");
@@ -34,6 +34,7 @@ public class Grimoire : MonoBehaviour
     static readonly Color Violet = Hex("#693287");
     static readonly Color BleuBrume = Hex("#597CB0");
     static readonly Color Prune = Hex("#361C40");
+    static readonly Color VertPoison = Hex("#6BA027");
 
     Font police;
     GameObject livre;
@@ -62,6 +63,7 @@ public class Grimoire : MonoBehaviour
         var canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        canvas.pixelPerfect = true;   // textes plus nets
         var scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
@@ -93,9 +95,9 @@ public class Grimoire : MonoBehaviour
         Placer(reliure.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(8, 820));
 
         // Onglets en tissu au-dessus du livre
-        string[] noms = { "Soupes", "Potions", "Remèdes" };
-        Color[] couleurs = { Magenta, Violet, BleuBrume };
-        for (int i = 0; i < 3; i++)
+        string[] noms = { "Soupes", "Potions", "Remèdes", "Poisons" };
+        Color[] couleurs = { Magenta, Violet, BleuBrume, VertPoison };
+        for (int i = 0; i < noms.Length; i++)
         {
             Onglet o = (Onglet)i;
             var b = CreerBouton(l, noms[i], couleurs[i], Parchemin, 34, () => AfficherOnglet(o));
@@ -128,7 +130,8 @@ public class Grimoire : MonoBehaviour
         foreach (var e in entrees) Destroy(e);
         entrees.Clear();
 
-        titrePage.text = onglet == Onglet.Soupes ? "Soupes" : onglet == Onglet.Potions ? "Potions" : "Remèdes";
+        titrePage.text = onglet == Onglet.Soupes ? "Soupes" : onglet == Onglet.Potions ? "Potions"
+                       : onglet == Onglet.Remedes ? "Remèdes" : "Poisons";
 
         var elements = new List<(string nom, int niveau, Func<string> texte)>();
         if (onglet == Onglet.Remedes)
@@ -136,12 +139,26 @@ public class Grimoire : MonoBehaviour
             foreach (var r in remedes)
                 if (r != null) { var rr = r; elements.Add((rr.nom, rr.niveauDeblocage, () => DetailRemede(rr))); }
         }
+        else if (onglet == Onglet.Poisons)
+        {
+            // Recettes secrètes : débloquées avec l'empoisonnement (et le niveau de la recette)
+            int niveauPoison = PoisonManager.NiveauDeblocage;
+            foreach (var r in recettes)
+            {
+                if (r == null) continue;
+                var rr = r;
+                int niveau = Mathf.Max(niveauPoison, rr.niveauDeblocage);
+                if (EstPhiltre(rr)) elements.Insert(0, (rr.nom, niveau, () => DetailRecette(rr)));
+                else elements.Add((rr.nom + " empoisonnée", niveau, () => DetailPoison(rr)));
+            }
+        }
         else
         {
             var cat = onglet == Onglet.Soupes ? CategorieRecette.Soupe : CategorieRecette.Potion;
             foreach (var r in recettes)
-                if (r != null && r.categorie == cat) { var rr = r; elements.Add((rr.nom, rr.niveauDeblocage, () => DetailRecette(rr))); }
+                if (r != null && r.categorie == cat && !EstPhiltre(r)) { var rr = r; elements.Add((rr.nom, rr.niveauDeblocage, () => DetailRecette(rr))); }
         }
+        float pas = elements.Count > 0 ? Mathf.Min(75f, 600f / elements.Count) : 75f;   // tout tient dans la page
 
         int place = 0;
         foreach (var el in elements)
@@ -153,19 +170,65 @@ public class Grimoire : MonoBehaviour
             Func<string> texte = el.texte;
             var b = CreerBouton(liste, label, ParcheminFonce, Encre, 32, () => detail.text = texte(), TextAnchor.MiddleLeft);
             b.interactable = debloque;
-            Placer(b.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -place * 75), new Vector2(600, 62));
+            // Noms longs (« Soupe de carottes brumeuses empoisonnée ») : lignes serrées, et le texte
+            // rétrécit un peu s'il ne tient pas dans le rectangle de la ligne
+            var t = b.GetComponentInChildren<Text>();
+            if (t != null)
+            {
+                t.lineSpacing = 0.78f;
+                t.resizeTextForBestFit = true;
+                t.resizeTextMaxSize = 34;
+                t.resizeTextMinSize = 18;
+                t.verticalOverflow = VerticalWrapMode.Truncate;
+            }
+            Placer(b.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -place * pas), new Vector2(600, Mathf.Min(62f, pas - 6f)));
             entrees.Add(b.gameObject);
             place++;
         }
 
-        detail.text = place == 0 ? "Rien ici pour l'instant." : "<i>Choisis une recette dans la page de gauche.</i>";
+        if (place == 0) detail.text = "Rien ici pour l'instant.";
+        else if (onglet == Onglet.Poisons)
+            detail.text = "<b><size=40>Recettes secrètes</size></b>\n\n" +
+                          "Pour empoisonner un client, prépare <b>la recette qu'il a commandée</b>, " +
+                          "mais remplace <b>UN</b> de ses ingrédients par un <color=#6BA027><b>ingrédient vert</b></color>.\n\n" +
+                          "Le client ne remarque rien... et le manager te paie double.\n\n" +
+                          "<b>Astuce (facultatif) :</b> sers-lui d'abord un <b>Philtre d'oubli</b>. " +
+                          "Il s'endort et sa patience s'arrête : tu as le temps de préparer sa potion empoisonnée.\n\n" +
+                          "<i>Choisis une recette dans la page de gauche.</i>";
+        else detail.text = "<i>Choisis une recette dans la page de gauche.</i>";
     }
 
     string DetailRecette(RecetteData r)
     {
+        if (EstPhiltre(r))
+        {
+            float duree = Endormissement.Instance != null ? Endormissement.Instance.dureeSommeil : 25f;
+            return $"<b><size=46>{r.nom}</size></b>\n<i>Potion secrète</i>\n\n" +
+                   $"<b>Ingrédients :</b>\n{Puces(r.ingredients)}\n\n" +
+                   $"Sers-le à un client <b>avant</b> sa commande : il s'endort {Mathf.RoundToInt(duree)} s " +
+                   "et sa patience s'arrête. À son réveil, il a tout oublié...\n\n" +
+                   "<i>Facultatif : pratique pour avoir le temps de préparer une potion empoisonnée.</i>";
+        }
         return $"<b><size=46>{r.nom}</size></b>\n<i>{(r.categorie == CategorieRecette.Soupe ? "Soupe" : "Potion")}</i>\n\n" +
                $"<b>Ingrédients :</b>\n{Puces(r.ingredients)}\n\n" +
-               $"Temps de préparation : {r.tempsPreparation} s\nPrix de vente : {r.prixVente} pièces";
+               $"Temps de préparation : {r.tempsPreparation} s\n" +
+               (r.prixVente > 0 ? $"Prix de vente : {r.prixVente} pièces"
+                                : "<i>Ne se vend pas : à faire boire à un client pour l'endormir.</i>");
+    }
+
+    // Philtre d'oubli : uniquement des ingrédients verts
+    static bool EstPhiltre(RecetteData r) =>
+        r.ingredients.Count > 0 && r.ingredients.TrueForAll(i => i != null && i.EstToxique);
+
+    string DetailPoison(RecetteData r)
+    {
+        string conseil = r.ingredientPoison != null
+            ? $"<color=#6BA027><b>{r.ingredientPoison.nom}</b></color> (ou un autre ingrédient vert)"
+            : "<color=#6BA027><b>un ingrédient vert</b></color>";
+        return $"<b><size=44>{r.nom} empoisonnée</size></b>\n<i>Recette secrète</i>\n\n" +
+               $"<b>Recette normale :</b>\n{Puces(r.ingredients)}\n\n" +
+               $"Remplace <b>UN</b> de ces ingrédients par {conseil}.\n\n" +
+               $"<i>Le client paie sans rien remarquer... et le manager double la mise.</i>";
     }
 
     string DetailRemede(RemedeData r)

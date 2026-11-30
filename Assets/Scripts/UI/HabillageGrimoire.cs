@@ -140,7 +140,7 @@ public class HabillageGrimoire : MonoBehaviour
 
         // Onglets en tissu (Sarah leur donne déjà leur couleur) posés sur le haut du livre
         float hautLivre = positionLivre.y + tailleLivre.y / 2f;
-        foreach (string nom in new[] { "Bouton_Soupes", "Bouton_Potions", "Bouton_Remèdes" })
+        foreach (string nom in new[] { "Bouton_Soupes", "Bouton_Potions", "Bouton_Remèdes", "Bouton_Poisons" })
         {
             Transform o = livre.Find(nom);
             if (o == null || sOnglet == null) continue;
