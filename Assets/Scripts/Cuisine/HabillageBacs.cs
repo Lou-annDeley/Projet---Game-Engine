@@ -6,6 +6,7 @@ using UnityEngine;
 //   À 0, le bac est vide et grisé.
 // - Quand on attrape le bac, c'est toujours l'ingrédient seul qui suit la souris (code de Sarah).
 // - Un petit couteau apparaît dans le coin des bacs dont l'ingrédient doit passer par la planche.
+// - Les bacs d'ingrédients toxiques ont un halo vert poison (niveau 5+).
 // Textures : Assets/Resources/Bacs/<nom de la fiche ingrédient>.png (ex. ingr_citrouille.png).
 // Sans texture (ingrédients rares), le bac garde l'ingrédient seul comme avant.
 [DefaultExecutionOrder(10003)]
@@ -44,8 +45,13 @@ public class BacRempli : MonoBehaviour
     static readonly Vector2 coinCouteau = new Vector2(0.36f, -0.34f);
     const float tailleCouteau = 0.42f;
 
+    // Halo vert autour des bacs d'ingrédients toxiques (comme sur leurs images d'ingrédient seul)
+    const float margeHalo = 0.18f;      // largeur du halo, en fraction de la taille du bac
+    const float opaciteHalo = 0.75f;
+    static Sprite spriteHalo;
+
     IngredientSlot slot;
-    SpriteRenderer bac, principal, remplissage, couteau;
+    SpriteRenderer bac, principal, remplissage, couteau, halo;
     bool pret;
 
     void LateUpdate() => MettreAJour();
@@ -79,6 +85,62 @@ public class BacRempli : MonoBehaviour
         bool aCouper = PlancheADecouper.DecoupeActive && planche.ingredientsADecouper.Contains(slot.ingredient);
         if (aCouper && couteau == null && planche.spriteCouteau != null) couteau = CreerCouteau(planche.spriteCouteau);
         if (couteau != null) couteau.enabled = aCouper;
+
+        // Halo vert des ingrédients toxiques, qui pulse doucement (grisé avec le bac s'il est vide)
+        if (slot.ingredient.EstToxique)
+        {
+            if (halo == null) halo = CreerHalo();
+            float pulsation = 0.8f + 0.2f * Mathf.Sin(Time.time * 2.5f);
+            Color c = Palette.VertPoison * bac.color;
+            c.a = opaciteHalo * pulsation * bac.color.a;
+            halo.color = c;
+        }
+    }
+
+    SpriteRenderer CreerHalo()
+    {
+        var go = new GameObject("Halo_Poison");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = SpriteHalo();
+        // La texture contient le bac au centre + la marge du halo de chaque côté
+        Vector2 tBac = slot.spriteBac.bounds.size, tHalo = sr.sprite.bounds.size;
+        float k = 1f + 2f * margeHalo;
+        go.transform.localScale = new Vector3(tBac.x * k / tHalo.x, tBac.y * k / tHalo.y, 1f);
+        go.transform.localPosition = slot.spriteBac.bounds.center;
+        sr.sortingLayerID = bac.sortingLayerID;
+        sr.sortingOrder = bac.sortingOrder + 2;   // centre transparent : on le pose au-dessus du bac, sous le couteau
+        return sr;
+    }
+
+    // Texture du halo générée par le code (pas de PNG à importer) : carré aux coins arrondis,
+    // transparent au centre, qui déborde un peu sur le bord du bac et s'estompe vers l'extérieur
+    static Sprite SpriteHalo()
+    {
+        if (spriteHalo != null) return spriteHalo;
+        const int n = 128;
+        float bord = 0.5f / (1f + 2f * margeHalo);   // demi-taille du bac dans la texture
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = Mathf.Abs((x + 0.5f) / n - 0.5f), v = Mathf.Abs((y + 0.5f) / n - 0.5f);
+                float dedans = Mathf.Max(u, v) - bord;   // < 0 : sur le bac
+                float a;
+                if (dedans < 0f) a = Mathf.Clamp01(1f + dedans / 0.04f);
+                else
+                {
+                    float dx = Mathf.Max(u - bord, 0f), dy = Mathf.Max(v - bord, 0f);
+                    float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / (0.5f - bord));
+                    a = (1f - d) * (1f - d);
+                }
+                pixels[y * n + x] = new Color(1f, 1f, 1f, a);
+            }
+        tex.SetPixels(pixels);
+        tex.Apply();
+        spriteHalo = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+        return spriteHalo;
     }
 
     // Attend qu'IngredientSlot ait créé l'ingrédient dessiné dans le bac

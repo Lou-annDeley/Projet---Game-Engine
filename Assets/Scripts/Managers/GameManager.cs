@@ -36,6 +36,7 @@ public class GameManager : MonoBehaviour
     public const int CommandesMaxAbsolu = 4;
     const float DureeReaction = 2.6f;
     const float FacteurPatienceRelou = 1.5f;   // KAN-100 : sa patience baisse plus vite
+    const float DelaiSiComptoirVide = 3f;      // comptoir vide : le groupe suivant arrive vite
     const float ChanceRetour = 0.3f;        // KAN-42 : chance qu'un ancien client revienne
     const float ChanceRetourMalade = 0.5f;  // KAN-56 : chance qu'un client empoisonné revienne demander un remède
     public const int SeuilFinEmpoisonneuse = 3;   // ancien seuil, encore lu par EcranFinJeu (Lou-Ann)
@@ -225,13 +226,17 @@ public class GameManager : MonoBehaviour
     public bool NiveauPerdu { get; private set; }
     float momentNiveauPerdu;
 
-    // Fini quand plus personne n'attend (ou quand une fée a été empoisonnée).
+    // Fini quand :
+    // - le nombre de clients demandé est servi (on ne peut pas en servir plus) ;
+    // - ou le temps est écoulé (réussi ou non selon le nombre de clients servis) ;
+    // - ou une fée a été empoisonnée.
+    // Dans les deux premiers cas, on laisse finir l'animation des clients qui partent.
     // Un fantôme ne part jamais : à la fin du temps, le niveau est perdu.
     public bool NiveauTermine =>
         Niveau != null && !DemoActive &&
         ((NiveauPerdu && Time.time - momentNiveauPerdu > 3f) ||
-         (File.Count == 0 && clientsARevenir == 0 && (TempsRestant <= 0f || ClientsArrives >= Niveau.nombreClients)) ||
-         (FantomePresent && TempsRestant <= 0f));
+         (!File.Exists(c => c.EnTrainDePartir) &&
+          (TempsRestant <= 0f || (ClientsServis >= Niveau.objectifClients && !FantomePresent))));
 
     public bool ObjectifAtteint =>
         Niveau != null && !NiveauPerdu && !FantomePresent && ClientsServis >= Niveau.objectifClients;
@@ -330,6 +335,9 @@ public class GameManager : MonoBehaviour
 
         MettreAJourHUD();
 
+        // Niveau fini : plus rien ne bouge (les clients encore au comptoir ne s'énervent pas après le bilan)
+        if (finEnregistree) return;
+
         // Pendant la démo : le temps est arrêté, le client attend, personne d'autre n'entre
         if (DemoActive) return;
 
@@ -350,17 +358,22 @@ public class GameManager : MonoBehaviour
 
         RelouChangeDAvis(dt);
 
-        // KAN-38 : les clients arrivent par groupes (1, puis 2, puis 3-4), dans la limite des places libres
-        bool encoreDesClients = (TempsRestant > 0f || clientsARevenir > 0) &&
-                                ClientsArrives < Niveau.nombreClients && !FantomePresent;
+        // KAN-38 : les clients arrivent par groupes (1, puis 2, puis 3-4), dans la limite des places libres.
+        // Ils continuent d'arriver jusqu'à la fin du temps (un client parti fâché est remplacé),
+        // mais jamais plus que ce qu'il faut pour atteindre l'objectif.
+        int clientsUtiles = Niveau.objectifClients - ClientsServis - ClientsQuiAttendent;
+        bool encoreDesClients = TempsRestant > 0f && clientsUtiles > 0 && !FantomePresent;
         int placesLibres = Mathf.Min(Niveau.commandesMax, CommandesMaxAbsolu) - ClientsQuiAttendent;
         if (encoreDesClients && placesLibres > 0)
         {
             attenteProchainClient += dt;
-            if (attenteProchainClient >= Niveau.delaiEntreClients)
+            float delai = ClientsQuiAttendent == 0
+                ? Mathf.Min(Niveau.delaiEntreClients, DelaiSiComptoirVide)
+                : Niveau.delaiEntreClients;
+            if (attenteProchainClient >= delai)
             {
                 int groupe = Random.Range(Niveau.tailleGroupeMin, Mathf.Max(Niveau.tailleGroupeMin, Niveau.tailleGroupeMax) + 1);
-                groupe = Mathf.Min(groupe, placesLibres, Niveau.nombreClients - ClientsArrives);
+                groupe = Mathf.Min(groupe, placesLibres, clientsUtiles);
                 for (int i = 0; i < groupe; i++) NouveauClient();
             }
         }

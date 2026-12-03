@@ -24,7 +24,7 @@ MonoBehaviour:
   tailleGroupeMax: 4
   nombreRelous: 2
   fantomeObligatoire: 0
-  dureeSecondes: 240
+  dureeSecondes: 270
   patienceSecondes: 155
   delaiEntreClients: 25
   recettes:

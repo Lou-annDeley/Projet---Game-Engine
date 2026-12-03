@@ -108,11 +108,12 @@ public class CarteNiveaux : MonoBehaviour
         texteDifficulte.text = choisi.TexteDifficulte;
         texteDifficulte.color = CouleurDifficulte(choisi.difficulte);
 
-        int minutes = Mathf.RoundToInt(choisi.dureeSecondes / 60f);
+        int duree = Mathf.RoundToInt(choisi.dureeSecondes);
+        string texteDuree = duree / 60 + " min" + (duree % 60 > 0 ? " " + (duree % 60) + " s" : "");
         texteObjectifs.text =
             "<b>Objectif</b>\n" +
-            "•  Servir " + choisi.objectifClients + " clients sur " + choisi.nombreClients + "\n" +
-            "•  Journée de " + minutes + " minutes\n" +
+            "•  Servir " + choisi.objectifClients + " clients avant la fin de la journée\n" +
+            "•  Journée de " + texteDuree + "\n" +
             "•  Jusqu'à " + choisi.commandesMax + (choisi.commandesMax > 1 ? " commandes" : " commande") + " en même temps\n" +
             "Ingrédients " + QualiteIngredients.NomQualite(QualiteIngredients.QualiteDuNiveau(choisi.numero)) + "\n\n" +
             "<b>Nouveautés</b>\n" + choisi.nouveautes +
