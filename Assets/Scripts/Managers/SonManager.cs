@@ -41,8 +41,15 @@ public class SonManager : MonoBehaviour
     public AudioClip melangeRate;
     [Range(0f, 1f)] public float volumeEffets = 0.8f;
 
+    [Header("Couteau : un petit bout du son à chaque coup")]
+    [Tooltip("Durée jouée à chaque coup de couteau (secondes). Le son s'arrête ensuite, même s'il est long.")]
+    [Range(0.1f, 1.5f)] public float dureeCoupCouteau = 0.4f;
+    [Tooltip("Commencer le son un peu plus loin (secondes), si le fichier commence par un silence.")]
+    [Range(0f, 2f)] public float debutSonCouteau = 0f;
+
     AudioSource sourceMusique;
     AudioSource sourceEffets;
+    AudioSource sourceCouteau;   // à part, pour pouvoir couper le son après chaque coup
     int clientsVus = -1;
     int empoisonnesVus = -1;
     int argentVu = -1;
@@ -57,6 +64,8 @@ public class SonManager : MonoBehaviour
         sourceMusique.playOnAwake = false;
         sourceEffets = gameObject.AddComponent<AudioSource>();
         sourceEffets.playOnAwake = false;
+        sourceCouteau = gameObject.AddComponent<AudioSource>();
+        sourceCouteau.playOnAwake = false;
 
         SceneManager.sceneLoaded += SurScene;
     }
@@ -83,8 +92,31 @@ public class SonManager : MonoBehaviour
     public static void Jouer(Son son)
     {
         if (Instance == null) return;
+        if (son == Son.Couteau) { Instance.JouerCoupDeCouteau(); return; }
         AudioClip clip = Instance.ClipDe(son);
         if (clip != null) Instance.sourceEffets.PlayOneShot(clip, Instance.volumeEffets);
+    }
+
+    // Un coup = un court extrait : on coupe le coup précédent, on joue, puis on arrête au bout de « Duree Coup Couteau »
+    void JouerCoupDeCouteau()
+    {
+        if (couteau == null) return;
+        sourceCouteau.Stop();
+        sourceCouteau.clip = couteau;
+        sourceCouteau.volume = volumeEffets;
+        sourceCouteau.time = Mathf.Clamp(debutSonCouteau, 0f, Mathf.Max(0f, couteau.length - 0.05f));
+        sourceCouteau.Play();
+        if (arretCouteau != null) StopCoroutine(arretCouteau);
+        arretCouteau = StartCoroutine(ArreterCouteau());
+    }
+
+    Coroutine arretCouteau;
+
+    System.Collections.IEnumerator ArreterCouteau()
+    {
+        yield return new WaitForSecondsRealtime(dureeCoupCouteau);
+        sourceCouteau.Stop();
+        arretCouteau = null;
     }
 
     AudioClip ClipDe(Son son)
