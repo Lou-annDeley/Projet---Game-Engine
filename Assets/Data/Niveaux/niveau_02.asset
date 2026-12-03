@@ -21,6 +21,7 @@ MonoBehaviour:
   nombreClients: 4
   objectifClients: 4
   commandesMax: 2
+  preparationsDAvance: 2
   tailleGroupeMin: 1
   tailleGroupeMax: 1
   nombreRelous: 0

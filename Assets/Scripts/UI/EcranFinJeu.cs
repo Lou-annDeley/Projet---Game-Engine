@@ -39,8 +39,15 @@ public class EcranFinJeu : MonoBehaviour
     [TextArea(3, 6)] public string recitEmpoisonneuse =
         "Les rues sont vides, les fantômes rôdent.\nTu règnes désormais seule sur un village de spectres.";
 
+    [Header("Lisibilité du texte sur l'illustration")]
+    [Tooltip("Voile sombre en dégradé en haut de l'image, sans bord visible (0 = pas de voile).")]
+    [Range(0f, 1f)] public float opaciteVoile = 0.55f;
+    [Tooltip("Hauteur du voile, en pixels (écran de référence 1920 x 1080).")]
+    public float hauteurVoile = 560f;
+
     CanvasGroup groupe;
     float tFondu = -1f;
+    static Sprite spriteDegrade;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void CreerAuLancement()
@@ -65,7 +72,91 @@ public class EcranFinJeu : MonoBehaviour
             groupe = contenu.GetComponent<CanvasGroup>();
             if (groupe == null) groupe = contenu.AddComponent<CanvasGroup>();
             contenu.SetActive(false);
+            RemplacerFondRecit();
+            AgrandirBoutonRetour();
         }
+    }
+
+    // Le rectangle d'ombre derrière le récit devient un voile en dégradé sur toute la largeur,
+    // qui s'efface vers le bas : on ne voit plus de bords
+    void RemplacerFondRecit()
+    {
+        Transform t = contenu.transform.Find("FondRecit");
+        if (t == null) return;
+        var img = t.GetComponent<Image>();
+        if (img == null) return;
+        if (opaciteVoile <= 0f) { t.gameObject.SetActive(false); return; }
+        var rt = img.rectTransform;
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(0f, hauteurVoile);
+        img.sprite = SpriteDegrade();
+        img.type = Image.Type.Simple;
+        img.color = new Color(Palette.NuitViolette.r, Palette.NuitViolette.g, Palette.NuitViolette.b, opaciteVoile);
+        img.raycastTarget = false;
+    }
+
+    static Sprite SpriteDegrade()
+    {
+        if (spriteDegrade != null) return spriteDegrade;
+        const int h = 64;
+        var tex = new Texture2D(1, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < h; y++)
+        {
+            float v = y / (h - 1f);                       // 0 en bas, 1 en haut
+            float a = Mathf.SmoothStep(0f, 1f, v);
+            tex.SetPixel(0, y, new Color(1f, 1f, 1f, a));
+        }
+        tex.Apply();
+        spriteDegrade = Sprite.Create(tex, new Rect(0, 0, 1, h), new Vector2(0.5f, 0.5f));
+        return spriteDegrade;
+    }
+
+    // « Retour au menu » en Cinzel dépassait du cadre : bouton plus large,
+    // texte calé à l'intérieur du cadre en laiton et qui rétrécit s'il le faut
+    void AgrandirBoutonRetour()
+    {
+        if (boutonRetour == null) return;
+        var rtBouton = (RectTransform)boutonRetour.transform;
+        rtBouton.sizeDelta = new Vector2(Mathf.Max(rtBouton.sizeDelta.x, 360f), Mathf.Max(rtBouton.sizeDelta.y, 80f));
+        var texte = boutonRetour.GetComponentInChildren<TMP_Text>(true);
+        if (texte == null) return;
+        var rt = texte.rectTransform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = new Vector2(30f, 12f);
+        rt.offsetMax = new Vector2(-30f, -12f);
+        texte.alignment = TextAlignmentOptions.Center;
+        texte.textWrappingMode = TextWrappingModes.NoWrap;
+        texte.enableAutoSizing = true;
+        texte.fontSizeMax = texte.fontSize;
+        texte.fontSizeMin = 18f;
+    }
+
+    // Ombre douce sous les lettres (underlay de TextMeshPro) au lieu d'un rectangle :
+    // à refaire après le changement de police (HabillagePolices remet le matériau de la police)
+    void OmbrerTextes()
+    {
+        OmbrerTexte(texteTitre);
+        OmbrerTexte(texteRecit);
+        OmbrerTexte(texteScore);
+    }
+
+    static void OmbrerTexte(TMP_Text t)
+    {
+        if (t == null) return;
+        ShaderUtilities.GetShaderPropertyIDs();
+        Material m = t.fontMaterial;                   // copie propre à ce texte
+        m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+        m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(Palette.NuitViolette.r, Palette.NuitViolette.g, Palette.NuitViolette.b, 0.9f));
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.3f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.4f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.5f);
+        m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.6f);
+        t.UpdateMeshPadding();
     }
 
     void Start()
@@ -104,6 +195,7 @@ public class EcranFinJeu : MonoBehaviour
         if (EventSystem.current == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         if (contenu != null) contenu.SetActive(true);
+        OmbrerTextes();
         if (groupe != null) { groupe.alpha = 0f; tFondu = 0f; }
     }
 

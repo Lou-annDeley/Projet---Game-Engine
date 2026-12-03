@@ -209,6 +209,29 @@ public class HabillageInterface : MonoBehaviour
 
     // ================= Parchemins =================
 
+    // Bulle des clients : un peu plus haute pour que le bord déchiré ne coupe pas le nom,
+    // et assez de place pour 4 lignes (le client relou ajoute une phrase).
+    // Si une réplique est encore trop longue, le texte rapetisse au lieu de sortir du parchemin.
+    const float agrandissementBulle = 40f;
+    static void AgrandirBulle(RectTransform rt, BulleDialogue bulle)
+    {
+        rt.sizeDelta += new Vector2(0f, agrandissementBulle);
+        float haut = rt.sizeDelta.y / 2f;
+
+        var nom = bulle.texteNom.rectTransform;
+        nom.anchoredPosition = new Vector2(nom.anchoredPosition.x, haut - 30f);
+
+        if (bulle.texte == null) return;
+        var texte = bulle.texte.rectTransform;
+        float hautTexte = haut - 50f, basTexte = -haut + 14f;
+        texte.sizeDelta = new Vector2(texte.sizeDelta.x, hautTexte - basTexte);
+        texte.anchoredPosition = new Vector2(texte.anchoredPosition.x, (hautTexte + basTexte) / 2f);
+        bulle.texte.resizeTextForBestFit = true;
+        bulle.texte.resizeTextMaxSize = bulle.texte.fontSize;
+        bulle.texte.resizeTextMinSize = Mathf.Min(18, bulle.texte.fontSize);
+        bulle.texte.verticalOverflow = VerticalWrapMode.Truncate;
+    }
+
     void HabillerParchemin(Image img)
     {
         if (sParcheminH == null || sParcheminV == null) return;
@@ -228,6 +251,7 @@ public class HabillageInterface : MonoBehaviour
         {
             bulle.texteNom.fontSize = Mathf.Max(bulle.texteNom.fontSize, 26);
             bulle.texteNom.color = Palette.Prune;
+            AgrandirBulle(img.rectTransform, bulle);
         }
         Transform pointe = img.transform.Find("Pointe");
         if (pointe != null) pointe.gameObject.SetActive(false);
