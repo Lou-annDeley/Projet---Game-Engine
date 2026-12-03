@@ -22,3 +22,6 @@
 *.aab
 Thumbs.db
 .DS_Store
+/WebGL Builds
+connectwebgl.zip
+webgl_sharing
