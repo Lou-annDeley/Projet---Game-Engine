@@ -212,10 +212,13 @@ public class HabillageInterface : MonoBehaviour
     // Bulle des clients : un peu plus haute pour que le bord déchiré ne coupe pas le nom,
     // et assez de place pour 4 lignes (le client relou ajoute une phrase).
     // Si une réplique est encore trop longue, le texte rapetisse au lieu de sortir du parchemin.
+    // Elle est aussi remontée juste sous le bandeau du HUD, pour moins cacher les têtes des clients qui attendent.
     const float agrandissementBulle = 40f;
+    const float remonteeBulle = 95f;      // le haut de la bulle arrive ~20 px sous le bandeau (70 px)
     static void AgrandirBulle(RectTransform rt, BulleDialogue bulle)
     {
         rt.sizeDelta += new Vector2(0f, agrandissementBulle);
+        rt.anchoredPosition += new Vector2(0f, remonteeBulle);
         float haut = rt.sizeDelta.y / 2f;
 
         var nom = bulle.texteNom.rectTransform;

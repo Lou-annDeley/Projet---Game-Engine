@@ -412,14 +412,20 @@ public class CuisineController : MonoBehaviour
         var go = new GameObject("Compteur_Preparations", typeof(RectTransform), typeof(Text));
         var rt = (RectTransform)go.transform;
         rt.SetParent(texteService.transform.parent, false);
+        // Au-dessus du premier plat (le bol), à droite de la planche à découper :
+        // la planche s'arrête vers x = -238 sur l'écran de référence
         Vector2 basPlat = ((RectTransform)bol.transform).anchoredPosition;
-        rt.anchoredPosition = new Vector2(basPlat.x + EcartPlats, basPlat.y + 130f);
-        rt.sizeDelta = new Vector2(320f, 30f);
+        rt.anchoredPosition = new Vector2(basPlat.x + 20f, basPlat.y + 130f);
+        rt.sizeDelta = new Vector2(200f, 30f);
         texteCompteur = go.GetComponent<Text>();
         texteCompteur.font = texteService.font;
         texteCompteur.fontSize = 20;
         texteCompteur.fontStyle = FontStyle.Bold;
         texteCompteur.alignment = TextAnchor.MiddleCenter;
         texteCompteur.raycastTarget = false;
+        texteCompteur.horizontalOverflow = HorizontalWrapMode.Wrap;   // rétrécit plutôt que de déborder sur la planche
+        texteCompteur.resizeTextForBestFit = true;
+        texteCompteur.resizeTextMinSize = 12;
+        texteCompteur.resizeTextMaxSize = 20;
     }
 }

@@ -118,6 +118,12 @@ public class CarteNiveaux : MonoBehaviour
             "Ingrédients " + QualiteIngredients.NomQualite(QualiteIngredients.QualiteDuNiveau(choisi.numero)) + "\n\n" +
             "<b>Nouveautés</b>\n" + choisi.nouveautes +
             (string.IsNullOrEmpty(choisi.particularite) ? "" : "\n\n<i>" + choisi.particularite + "</i>");
+        // Texte long (niveau 5...) : il rétrécit au lieu de passer sous le bouton Jouer / Verrouillé
+        texteObjectifs.resizeTextForBestFit = true;
+        texteObjectifs.resizeTextMaxSize = texteObjectifs.fontSize;
+        texteObjectifs.resizeTextMinSize = Mathf.Min(14, texteObjectifs.fontSize);
+        texteObjectifs.horizontalOverflow = HorizontalWrapMode.Wrap;
+        texteObjectifs.verticalOverflow = VerticalWrapMode.Truncate;
 
         int etoiles = gm.EtoilesDe(choisi);
         for (int e = 0; e < etoilesDetail.Length; e++)
